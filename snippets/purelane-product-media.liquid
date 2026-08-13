@@ -42,9 +42,29 @@
   endif
 -%}
 
+{%- comment -%}
+  The container carries the image's intrinsic aspect ratio as a custom
+  property, and the image fills it.
+
+  The obvious approach — `img { height: 100%; width: auto }` — silently does
+  not work. A percentage height only resolves against a containing block with
+  a *definite* height, and the box here is sized from a percentage of its own
+  parent, so Chrome treats it as indefinite and falls back to the intrinsic
+  size: a 910x1400 bottle rendered 862px tall inside a 420px box, overflowing
+  the hero. Verified with `height: 100% !important`, which computed to 862px
+  while `200px !important` applied normally.
+
+  Giving the box the ratio makes both dimensions definite, so height drives
+  and width follows — which is exactly what the prototype did, except it
+  hardcoded `aspect-ratio: 0.3229` per product in CSS. Here it comes from the
+  uploaded image, so it is right for whatever a merchant uploads.
+{%- endcomment -%}
 <div
   class="pl-media {% if media == blank %}pl-media--empty{% endif %} {{ class }}"
-  {% if height %}style="--pl-media-h: {{ height }};"{% endif %}
+  style="
+    {%- if height %}--pl-media-h: {{ height }};{% endif -%}
+    {%- if media != blank %} --pl-media-ar: {{ media.width }} / {{ media.height }};{% endif -%}
+  "
 >
   {%- if media != blank -%}
     <img
