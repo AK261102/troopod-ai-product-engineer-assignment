@@ -71,8 +71,13 @@
               <span class="pl-tier__tag">{{ block.settings.tag }}</span>
             {%- endif -%}
 
-            {%- if picks != blank and picks.count > 0 -%}
-              <div class="pl-tier__pix {% if picks.count > 3 %}pl-tier__pix--many{% endif %}" aria-hidden="true">
+            {%- comment -%}
+              `.size`, not `.count` — Liquid arrays have no `count`, so the
+              comparison would silently resolve to nil and the whole strip
+              would never render.
+            {%- endcomment -%}
+            {%- if picks != blank and picks.size > 0 -%}
+              <div class="pl-tier__pix {% if picks.size > 3 %}pl-tier__pix--many{% endif %}" aria-hidden="true">
                 {%- for p in picks limit: 5 -%}
                   {% render 'purelane-product-media', product: p, height: 'var(--pl-tier-pix-h)' %}
                 {%- endfor -%}

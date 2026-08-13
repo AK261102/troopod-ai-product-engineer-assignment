@@ -107,7 +107,21 @@
             data-interval="{{ section.settings.autoplay_interval | times: 1000 }}"
           >
             {%- for block in slides -%}
-              {%- assign bundle = block.settings.bundle_product -%}
+              {%- liquid
+                assign bundle = block.settings.bundle_product
+
+                comment
+                  Only the first stage loads eagerly. Marking all three eager
+                  puts up to nine images in a high-priority race and the
+                  browser cannot tell which one is the LCP element — the exact
+                  opposite of the intent. Stages 2 and 3 sit behind a 3.8s
+                  timer, so lazy costs them nothing.
+                endcomment
+                assign slide_loading = 'lazy'
+                if forloop.first
+                  assign slide_loading = 'eager'
+                endif
+              -%}
 
               <div
                 class="pl-stage__slide pl-stage__slide--{{ block.settings.layout }} {% if forloop.first %}pl-stage__slide--on{% endif %}"
@@ -135,7 +149,7 @@
                       product: p,
                       class: item_class,
                       height: '100%',
-                      loading: 'eager',
+                      loading: slide_loading,
                       sizes: '(max-width: 900px) 88vw, 560px'
                     %}
                   {%- endif -%}

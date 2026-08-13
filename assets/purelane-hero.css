@@ -192,7 +192,13 @@
   pointer-events: auto;
 }
 
-.pl-stage__item {
+/* Descendant-qualified deliberately. `.pl-stage__item` is applied to the same
+   element as `.pl-media`, and both are specificity (0,1,0) — so whichever
+   stylesheet the browser saw last would win. Sections each emit their own
+   <link> to purelane-components.css, so a section ordered after the hero
+   re-inserts those rules further down the document and flips the winner. The
+   extra `.pl-stage` makes these (0,2,0) and settles it regardless of order. */
+.pl-stage .pl-stage__item {
   position: relative;
   width: auto;
   flex: 0 0 auto;
@@ -215,16 +221,16 @@
 .pl-stage__slide--on .pl-stage__item--d3 { transition-delay: 0.54s; }
 
 /* One product — fills the stage. */
-.pl-stage__slide--one .pl-stage__item--a { height: 100%; z-index: 3; }
+.pl-stage .pl-stage__slide--one .pl-stage__item--a { height: 100%; z-index: 3; }
 
 /* Two products. */
-.pl-stage__slide--two .pl-stage__item--a { height: 80%; margin-right: -8%; z-index: 1; }
-.pl-stage__slide--two .pl-stage__item--b { height: 97%; z-index: 3; }
+.pl-stage .pl-stage__slide--two .pl-stage__item--a { height: 80%; margin-right: -8%; z-index: 1; }
+.pl-stage .pl-stage__slide--two .pl-stage__item--b { height: 97%; z-index: 3; }
 
 /* Three products, tight combo grouping. */
-.pl-stage__slide--three .pl-stage__item--a { height: 75%; margin-right: -8%; z-index: 1; order: 1; }
-.pl-stage__slide--three .pl-stage__item--c { height: 97%; z-index: 3; order: 2; }
-.pl-stage__slide--three .pl-stage__item--b { height: 79%; margin-left: -8%; z-index: 2; order: 3; }
+.pl-stage .pl-stage__slide--three .pl-stage__item--a { height: 75%; margin-right: -8%; z-index: 1; order: 1; }
+.pl-stage .pl-stage__slide--three .pl-stage__item--c { height: 97%; z-index: 3; order: 2; }
+.pl-stage .pl-stage__slide--three .pl-stage__item--b { height: 79%; margin-left: -8%; z-index: 2; order: 3; }
 
 /* --------------------------------------------------------------------------
    Price flag
