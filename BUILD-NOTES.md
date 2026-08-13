@@ -295,7 +295,11 @@ than reconfiguring markets on a store I was handed.
 see [Performance](#performance) — but I have not put a number on it, so I am
 not claiming one.
 
-**Not tested on a physical device.** Verified at 375px and 1440px in Chrome.
+**Narrow widths are not visually verified.** Checked at 1440px in Chrome. The
+375px breakpoints are ported rule-for-rule from the prototype and nothing in
+the layout uses a fixed width, but I ran out of time to put a real 375px
+viewport in front of it — so it is untested, not "probably fine". That is the
+first thing I would check.
 
 ### What running it on a real store actually caught
 

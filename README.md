@@ -64,10 +64,14 @@ safe to re-run after editing `seed/catalog.json`.
 `shopify theme check`: **0 offenses** across every Purelane file (the 11
 warnings that remain are in stock Dawn).
 
-Rendered and checked at 1440px and 375px. All three required edge cases
-confirmed visually in the shop grid: sold-out (disabled control, neutral
-pill), no-image (placeholder holds the cell box, grid stays aligned) and
-long-title (clamped to three lines, price row still aligned).
+Rendered and checked at 1440px. All three required edge cases confirmed
+visually in the shop grid: sold-out (disabled control, neutral pill), no-image
+(placeholder holds the cell box, grid stays aligned) and long-title (clamped to
+three lines, price row still aligned).
+
+**Narrow widths are not visually verified.** The breakpoints are ported
+directly from the prototype and the layout uses no fixed widths, but I could
+not get a real 375px viewport in the time available, so I am not claiming it.
 
 Known gaps — currency symbol, Lighthouse — in
 [BUILD-NOTES › Gaps](BUILD-NOTES.md#gaps).
