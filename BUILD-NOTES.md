@@ -132,6 +132,14 @@ unless noted.
 | 12 | Bundle CTA adds to cart | It was an anchor to `#shop` that did nothing |
 | 13 | Sold-out, no-image and empty-collection states added | The prototype had no concept of any of them |
 
+**One deliberate choice worth naming:** add-to-cart posts a real form to
+`/cart/add` rather than binding to Dawn's AJAX cart drawer. That means it works
+with JavaScript disabled and it cannot desync from the cart, but it is a
+full-page navigation where Dawn's default is a drawer. If the store runs the
+drawer, wiring these through Dawn's `product-form` custom element is a
+ten-minute change and I would make it — I left it explicit rather than
+half-wired.
+
 **The one place I did not "improve" the design:** the webfonts. Dropping Outfit
 and Inter for a system stack would have bought a Lighthouse point and moved
 every heading on the page. The brief is explicit that this is a build and not a
