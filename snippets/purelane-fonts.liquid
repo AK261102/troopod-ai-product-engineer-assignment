@@ -1,43 +1,53 @@
 {%- comment -%}
   Purelane brand typefaces — Outfit (display) and Inter (body).
 
-  The prototype loaded these with a plain <link rel="stylesheet"> to Google
-  Fonts, which is render-blocking: the browser will not paint until that CSS
-  arrives from a third-party origin. On the hero, which is the LCP element,
-  that is the single most expensive thing on the page.
+  The prototype pulled both from Google Fonts with a render-blocking
+  <link rel="stylesheet"> to a third-party origin. That costs, in order:
+  a DNS lookup, a TLS handshake and a round trip to fonts.googleapis.com,
+  then a second connection to fonts.gstatic.com for the files themselves —
+  all of it in front of first paint, and all of it in front of the hero,
+  which is the LCP element.
 
-  Loaded here as a non-blocking stylesheet instead — the preload/onload swap
-  fetches at high priority without holding up first paint, and `display=swap`
-  means text is readable in the fallback face while the webfont arrives. The
-  <noscript> copy covers the small share of visitors where onload never fires.
+  Both faces are now theme assets served from Shopify's CDN, on the same
+  connection as the rest of the page. No third-party origin, no preconnect,
+  no render-blocking stylesheet.
 
-  The faces themselves are unchanged, because the brief is explicit that this
-  is a build and not a redesign: dropping the webfont would cost pixel
-  accuracy across every heading, and pixel accuracy is the first thing on the
-  list of what is being assessed.
+  Two files rather than eight: Google returns the same variable-font binary
+  for every weight of these families, so the eight weights the design uses are
+  eight `font-weight` ranges over two files — 79KB total instead of 320KB.
 
-  The family names are exposed as custom properties so the rest of the build
-  never hardcodes a font stack.
+  `font-display: swap` keeps text readable during the swap period, and the
+  preload gets the two files in flight in parallel with the CSS.
+
+  The faces themselves are unchanged. The brief is explicit that this is a
+  build and not a redesign, and substituting a system stack would move every
+  heading on the page.
 {%- endcomment -%}
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-{%- assign purelane_fonts_href = 'https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap' -%}
-
-<link
-  rel="preload"
-  as="style"
-  href="{{ purelane_fonts_href }}"
-  onload="this.onload=null;this.rel='stylesheet'"
->
-<noscript>
-  <link rel="stylesheet" href="{{ purelane_fonts_href }}">
-</noscript>
+{{ 'purelane-outfit.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
+{{ 'purelane-inter.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
 
 {% style %}
+  @font-face {
+    font-family: 'Purelane Outfit';
+    src: url({{ 'purelane-outfit.woff2' | asset_url }}) format('woff2-variations'),
+         url({{ 'purelane-outfit.woff2' | asset_url }}) format('woff2');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: 'Purelane Inter';
+    src: url({{ 'purelane-inter.woff2' | asset_url }}) format('woff2-variations'),
+         url({{ 'purelane-inter.woff2' | asset_url }}) format('woff2');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+  }
+
   :root {
-    --pl-font-display: 'Outfit', system-ui, -apple-system, sans-serif;
-    --pl-font-body: 'Inter', system-ui, -apple-system, sans-serif;
+    --pl-font-display: 'Purelane Outfit', system-ui, -apple-system, sans-serif;
+    --pl-font-body: 'Purelane Inter', system-ui, -apple-system, sans-serif;
   }
 {% endstyle %}

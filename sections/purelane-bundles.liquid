@@ -88,10 +88,11 @@
               {% render 'purelane-price', product: bundle, style: 'tier' %}
 
               {%- if per_item > 0 -%}
-                <p class="pl-tier__unit">Flat {{ per_item | money_without_trailing_zeros }} per product</p>
+                {%- assign per_item_money = per_item | money_without_trailing_zeros -%}
+                <p class="pl-tier__unit">{{ 'purelane.bundles.unit_price' | t: amount: per_item_money }}</p>
               {%- endif -%}
             {%- else -%}
-              <p class="pl-tier__unit">Choose a bundle product in the theme editor to show pricing.</p>
+              <p class="pl-tier__unit">{{ 'purelane.bundles.no_product' | t }}</p>
             {%- endif -%}
 
             {%- if block.settings.features != blank -%}

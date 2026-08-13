@@ -74,20 +74,22 @@
 
   {%- if show_rating and rating != blank -%}
     <div class="pl-card__rate">
-      <b>
-        <span aria-hidden="true">★</span>
-        {{ rating.rating | round: 1 }}
-      </b>
-      <span aria-hidden="true">·</span>
-      <span>
-        {%- if rating_count -%}
-          {{ rating_count }} reviews
-        {%- else -%}
-          out of {{ rating.scale_max }}
-        {%- endif -%}
-      </span>
+      {%- comment -%}
+        The visible figure is decorative: the full sentence follows in the
+        visually-hidden span, so a screen reader hears it once and properly
+        rather than twice and cryptically.
+      {%- endcomment -%}
+      <b aria-hidden="true">★ {{ rating.rating | round: 1 }}</b>
+      {%- if rating_count -%}
+        <span aria-hidden="true">·</span>
+        <span aria-hidden="true">{{ 'purelane.card.review_count' | t: count: rating_count }}</span>
+      {%- endif -%}
       <span class="pl-visually-hidden">
-        Rated {{ rating.rating }} out of {{ rating.scale_max }}{% if rating_count %} from {{ rating_count }} reviews{% endif %}
+        {%- if rating_count -%}
+          {{ 'purelane.card.rating_with_count' | t: rating: rating.rating, scale: rating.scale_max, count: rating_count }}
+        {%- else -%}
+          {{ 'purelane.card.rating_label' | t: rating: rating.rating, scale: rating.scale_max }}
+        {%- endif -%}
       </span>
     </div>
   {%- endif -%}

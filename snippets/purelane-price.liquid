@@ -34,27 +34,25 @@
 
 <div class="pl-price pl-price--{{ style }}">
   {%- if product.price_varies and style != 'flag' -%}
-    <strong class="pl-price__now">
-      <span class="pl-visually-hidden">{{ 'products.product.from_lowest_price_html' | t: lowest_price: '' | strip_html | strip }}</span>
-      {{- 'products.product.from_price_html' | t: price: now | money -}}
-    </strong>
+    {%- assign now_money = now | money -%}
+    <strong class="pl-price__now">{{ 'products.product.price.from_price_html' | t: price: now_money }}</strong>
   {%- else -%}
     <strong class="pl-price__now">{{ now | money }}</strong>
   {%- endif -%}
 
   {%- if on_sale -%}
     <s class="pl-price__was">
-      <span class="pl-visually-hidden">{{ 'products.product.regular_price' | t }} </span>
+      <span class="pl-visually-hidden">{{ 'products.product.price.regular_price' | t }} </span>
       {{- was | money -}}
     </s>
 
     {%- unless saving == 'none' -%}
       {%- if saving == 'amount' -%}
-        {%- assign diff = was | minus: now -%}
-        <em class="pl-price__save">Save {{ diff | money_without_trailing_zeros }}</em>
+        {%- assign diff = was | minus: now | money_without_trailing_zeros -%}
+        <em class="pl-price__save">{{ 'purelane.price.save_amount' | t: amount: diff }}</em>
       {%- else -%}
         {%- assign pct = was | minus: now | times: 100.0 | divided_by: was | round -%}
-        <em class="pl-price__save">{{ pct }}% off</em>
+        <em class="pl-price__save">{{ 'purelane.price.save_percent' | t: percent: pct }}</em>
       {%- endif -%}
     {%- endunless -%}
   {%- endif -%}

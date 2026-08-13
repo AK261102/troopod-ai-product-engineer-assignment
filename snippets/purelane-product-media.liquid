@@ -73,7 +73,7 @@
     {%- endcomment -%}
     <div class="pl-media__fallback" role="img" aria-label="{{ alt_text | escape }}">
       {% render 'purelane-icon', icon: 'leaf' %}
-      <span>{{ 'general.accessibility.image_unavailable' | t | default: 'Image coming soon' }}</span>
+      <span>{{ 'purelane.general.image_coming_soon' | t }}</span>
     </div>
   {%- endif -%}
 </div>

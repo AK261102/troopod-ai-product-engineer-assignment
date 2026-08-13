@@ -274,7 +274,6 @@
       "announcement": "Announcement",
       "announcement_bar": "Announcement bar"
     },
-
     "header": {
       "announcement": "Announcement",
       "menu": "Menu",
@@ -527,6 +526,28 @@
       "max_characters": "{{ max_chars }} characters max",
       "send_on": "YYYY-MM-DD",
       "send_on_label": "Send on (optional)"
+    }
+  },
+  "purelane": {
+    "general": {
+      "image_coming_soon": "Image coming soon"
+    },
+    "price": {
+      "save_amount": "Save {{ amount }}",
+      "save_percent": "{{ percent }}% off"
+    },
+    "card": {
+      "rating_label": "Rated {{ rating }} out of {{ scale }}",
+      "rating_with_count": "Rated {{ rating }} out of {{ scale }} from {{ count }} reviews",
+      "review_count": "{{ count }} reviews"
+    },
+    "bundles": {
+      "unit_price": "Flat {{ amount }} per product",
+      "no_product": "Choose a bundle product in the theme editor to show pricing."
+    },
+    "grid": {
+      "no_collection": "Choose a collection in the theme editor to show products here.",
+      "empty_collection": "This collection has no products yet."
     }
   }
 }
