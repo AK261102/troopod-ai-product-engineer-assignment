@@ -1,0 +1,156 @@
+{%- comment -%}
+  Purelane — animated backdrop.
+
+  The prototype painted the whole page from a fixed layer at the top of
+  <body>: four full-viewport gradients that crossfade as you scroll, four
+  animated "water" SVG layers, a bubble field and a vignette.
+
+  Three production problems with the original, all fixed here:
+
+  1. 21KB of SVG was inlined into the HTML on every request. The four layers
+     are now cacheable assets, so the document shrinks by that much and the
+     art is fetched once per visitor rather than once per page view.
+
+  2. Both large SVGs declared `id="cg"`, `id="wf"` and `id="wf2"`. Duplicate
+     IDs in one document mean `url(#cg)` resolves to whichever element the
+     parser saw first, so the second layer was silently rendering with the
+     first layer's gradient and filter. Each asset now namespaces its own IDs.
+
+  3. `feTurbulence` + `feDisplacementMap` across two 1800x1100 surfaces is
+     genuinely expensive to composite and it never stops. It is now gated
+     behind a merchant toggle, disabled under `prefers-reduced-motion`, and
+     paused whenever the tab is hidden.
+
+  Scenes are blocks, so a merchant can add, remove, recolour and reorder the
+  depth stages and the crossfade adapts to however many exist.
+{%- endcomment -%}
+
+{{ 'purelane-base.css' | asset_url | stylesheet_tag }}
+{{ 'purelane-backdrop.css' | asset_url | stylesheet_tag }}
+
+<div class="purelane pl-backdrop-host">
+  <div
+    class="pl-scenes"
+    data-purelane-backdrop
+    data-depth="1"
+    aria-hidden="true"
+    style="--pl-scene-fade: {{ section.settings.fade_duration }}s;"
+  >
+    {%- for block in section.blocks -%}
+      {%- if block.type == 'scene' -%}
+        <div
+          class="pl-scene {% if forloop.first %}pl-scene--on{% endif %}"
+          data-scene-index="{{ forloop.index }}"
+          style="--pl-scene-a: {{ block.settings.color_top }}; --pl-scene-b: {{ block.settings.color_mid }}; --pl-scene-c: {{ block.settings.color_bottom }};"
+          {{ block.shopify_attributes }}
+        ></div>
+      {%- endif -%}
+    {%- endfor -%}
+
+    {%- if section.settings.show_water -%}
+      <div class="pl-water" data-purelane-water>
+        {%- assign layers = 'a,b,c,s' | split: ',' -%}
+        {%- for key in layers -%}
+          <div class="pl-wl pl-wl--{{ key }}">
+            <img
+              src="{{ 'purelane-water-' | append: key | append: '.svg' | asset_url }}"
+              alt=""
+              role="presentation"
+              loading="lazy"
+              decoding="async"
+              width="1800"
+              height="1100"
+            >
+          </div>
+        {%- endfor -%}
+
+        {%- if section.settings.bubble_count > 0 -%}
+          <div class="pl-bub">
+            {%- comment -%}
+              The prototype hardcoded 16 bubbles with hand-written inline
+              styles. Derived here from the loop index so the count is a
+              merchant setting and the distribution stays even.
+            {%- endcomment -%}
+            {%- for i in (1..section.settings.bubble_count) -%}
+              {%- liquid
+                assign x = i | times: 37 | modulo: 97 | plus: 2
+                assign s = i | times: 13 | modulo: 6 | plus: 3.4
+                assign dur = i | times: 7 | modulo: 14 | plus: 14
+                assign dly = i | times: 11 | modulo: 20
+                assign drift = i | times: 23 | modulo: 78 | minus: 39
+              -%}
+              <span style="--x:{{ x }}%;--s:{{ s }}px;--dur:{{ dur }}s;--dly:{{ dly }}s;--drift:{{ drift }}px"></span>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <div class="pl-vig"></div>
+  </div>
+</div>
+
+<script src="{{ 'purelane.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Purelane backdrop",
+  "tag": "aside",
+  "class": "purelane-backdrop-section",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Fixed, full-screen animated background. Add this once, as the first section on the page. Other Purelane sections tint it as the visitor scrolls."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_water",
+      "label": "Show animated water layers",
+      "default": true,
+      "info": "The heaviest effect on the page. Turn off to reduce paint cost on low-end devices."
+    },
+    {
+      "type": "range",
+      "id": "bubble_count",
+      "label": "Bubbles",
+      "min": 0,
+      "max": 30,
+      "step": 2,
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "fade_duration",
+      "label": "Crossfade between depths",
+      "min": 0.4,
+      "max": 3,
+      "step": 0.1,
+      "unit": "s",
+      "default": 1.5
+    }
+  ],
+  "blocks": [
+    {
+      "type": "scene",
+      "name": "Depth",
+      "settings": [
+        { "type": "color", "id": "color_top", "label": "Top", "default": "#1ea38d" },
+        { "type": "color", "id": "color_mid", "label": "Middle", "default": "#017069" },
+        { "type": "color", "id": "color_bottom", "label": "Bottom", "default": "#01524e" }
+      ]
+    }
+  ],
+  "max_blocks": 8,
+  "presets": [
+    {
+      "name": "Purelane backdrop",
+      "blocks": [
+        { "type": "scene", "settings": { "color_top": "#1ea38d", "color_mid": "#017069", "color_bottom": "#01524e" } },
+        { "type": "scene", "settings": { "color_top": "#12907f", "color_mid": "#4b3a8f", "color_bottom": "#01514d" } },
+        { "type": "scene", "settings": { "color_top": "#067c71", "color_mid": "#014e4a", "color_bottom": "#023c39" } },
+        { "type": "scene", "settings": { "color_top": "#036359", "color_mid": "#013431", "color_bottom": "#012422" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

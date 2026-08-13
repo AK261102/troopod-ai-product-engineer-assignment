@@ -1,0 +1,198 @@
+/* ==========================================================================
+   Purelane — backdrop
+   Ported from `.scenes`, `.water`, `.bub` and `.vig` in the prototype.
+   ========================================================================== */
+
+/* The fixed layer must resolve against the viewport, so nothing between it
+   and <body> may create a containing block. `contain`, `transform`, `filter`,
+   `backdrop-filter` and `will-change` all would — hence the explicit `none`. */
+.purelane-backdrop-section,
+.pl-backdrop-host {
+  transform: none;
+  filter: none;
+  contain: none;
+  will-change: auto;
+  display: block;
+}
+
+.pl-scenes {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: var(--pl-brand);
+}
+
+.pl-scene {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity var(--pl-scene-fade, 1.5s) ease;
+  background: linear-gradient(178deg, var(--pl-scene-a) 0%, var(--pl-scene-b) 48%, var(--pl-scene-c) 100%);
+}
+
+.pl-scene--on {
+  opacity: 1;
+}
+
+/* --------------------------------------------------------------------------
+   Water
+   -------------------------------------------------------------------------- */
+
+.pl-water {
+  position: absolute;
+  inset: -14% -10%;
+  pointer-events: none;
+  transition: opacity 1.2s ease;
+}
+
+.pl-wl {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+  translate: var(--px, 0) var(--py, 0);
+}
+
+.pl-wl img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pl-wl--a {
+  mix-blend-mode: screen;
+  opacity: 0.8;
+  animation: pl-drift-a 34s linear infinite;
+}
+
+.pl-wl--b {
+  mix-blend-mode: screen;
+  opacity: 0.54;
+  animation: pl-drift-b 23s linear infinite;
+}
+
+.pl-wl--c {
+  mix-blend-mode: screen;
+  opacity: 0.5;
+  animation: pl-shaft-sway 19s ease-in-out infinite;
+}
+
+.pl-wl--s {
+  mix-blend-mode: screen;
+  opacity: 0.7;
+  animation: pl-surface 11s ease-in-out infinite;
+  transform-origin: 50% 0;
+}
+
+@keyframes pl-drift-a {
+  0%   { transform: translate3d(-3%, 0, 0) scale(1.06); }
+  50%  { transform: translate3d(3%, -1.6%, 0) scale(1.13); }
+  100% { transform: translate3d(-3%, 0, 0) scale(1.06); }
+}
+
+@keyframes pl-drift-b {
+  0%   { transform: translate3d(4%, 1%, 0) scale(1.1); }
+  50%  { transform: translate3d(-4%, -1%, 0) scale(1.04); }
+  100% { transform: translate3d(4%, 1%, 0) scale(1.1); }
+}
+
+@keyframes pl-shaft-sway {
+  0%   { transform: translate3d(-2%, 0, 0) skewX(0deg); opacity: 0.34; }
+  50%  { transform: translate3d(2%, 0, 0) skewX(2.4deg); opacity: 0.6; }
+  100% { transform: translate3d(-2%, 0, 0) skewX(0deg); opacity: 0.34; }
+}
+
+@keyframes pl-surface {
+  0%   { transform: translateY(0) scaleY(1); opacity: 0.55; }
+  50%  { transform: translateY(-1.4%) scaleY(1.14); opacity: 0.82; }
+  100% { transform: translateY(0) scaleY(1); opacity: 0.55; }
+}
+
+/* Depth response — the water thins out the deeper you scroll. */
+.pl-scenes[data-depth='1'] .pl-water { opacity: 1; }
+.pl-scenes[data-depth='2'] .pl-water { opacity: 0.8; }
+.pl-scenes[data-depth='3'] .pl-water { opacity: 0.58; }
+.pl-scenes[data-depth='4'] .pl-water { opacity: 0.34; }
+
+.pl-scenes[data-depth='1'] .pl-wl--s { opacity: 0.7; }
+.pl-scenes:not([data-depth='1']) .pl-wl--s { opacity: 0; }
+
+/* Paused when the tab is hidden — an infinite animation on a background tab
+   is pure battery cost for zero visual benefit. */
+.pl-scenes[data-paused] .pl-wl,
+.pl-scenes[data-paused] .pl-bub span {
+  animation-play-state: paused;
+}
+
+/* --------------------------------------------------------------------------
+   Bubbles
+   -------------------------------------------------------------------------- */
+
+.pl-bub {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.pl-bub span {
+  position: absolute;
+  bottom: -6%;
+  left: var(--x);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  border: 1px solid rgba(230, 255, 242, 0.5);
+  background: radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0) 62%);
+  animation: pl-rise var(--dur) linear infinite;
+  animation-delay: var(--dly);
+  opacity: 0;
+}
+
+@keyframes pl-rise {
+  0%   { transform: translate3d(0, 0, 0); opacity: 0; }
+  12%  { opacity: 0.7; }
+  88%  { opacity: 0.5; }
+  100% { transform: translate3d(var(--drift), -116vh, 0); opacity: 0; }
+}
+
+/* --------------------------------------------------------------------------
+   Vignette
+   -------------------------------------------------------------------------- */
+
+.pl-vig {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(126% 86% at 50% 28%, transparent 38%, rgba(1, 50, 46, 0.2) 78%, rgba(1, 34, 32, 0.44) 100%),
+    linear-gradient(180deg, rgba(1, 38, 36, 0.3) 0%, transparent 18%, transparent 66%, rgba(1, 32, 30, 0.4) 100%);
+}
+
+/* --------------------------------------------------------------------------
+   Mobile + reduced motion
+   The prototype dropped the second water layer and the bubbles below 760px
+   for paint cost. Kept, and extended to honour reduced-motion properly.
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 760px) {
+  .pl-wl--b,
+  .pl-bub {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pl-wl,
+  .pl-bub span {
+    animation: none;
+  }
+
+  .pl-bub {
+    display: none;
+  }
+
+  .pl-scene {
+    transition: none;
+  }
+}

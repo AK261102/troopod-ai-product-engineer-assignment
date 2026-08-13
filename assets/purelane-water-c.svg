@@ -1,0 +1,6 @@
+<svg viewBox="0 0 1800 1100" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+<linearGradient id="c-sg" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#f4fff9" stop-opacity=".85"/>
+<stop offset=".38" stop-color="#dcf6e7" stop-opacity=".28"/>
+<stop offset="1" stop-color="#d4f2e2" stop-opacity="0"/></linearGradient>
+</defs><g><polygon points="95,-80 152,-80 517,1180 439,1180" fill="url(#c-sg)" opacity="0.26"/><polygon points="433,-80 491,-80 885,1180 807,1180" fill="url(#c-sg)" opacity="0.41"/><polygon points="751,-80 919,-80 1180,1180 953,1180" fill="url(#c-sg)" opacity="0.31"/><polygon points="1048,-80 1135,-80 1400,1180 1282,1180" fill="url(#c-sg)" opacity="0.28"/><polygon points="1366,-80 1520,-80 1898,1180 1690,1180" fill="url(#c-sg)" opacity="0.28"/><polygon points="1695,-80 1808,-80 2067,1180 1914,1180" fill="url(#c-sg)" opacity="0.35"/><polygon points="1948,-80 2013,-80 2341,1180 2254,1180" fill="url(#c-sg)" opacity="0.32"/></g></svg>
