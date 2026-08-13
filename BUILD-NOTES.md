@@ -295,11 +295,14 @@ than reconfiguring markets on a store I was handed.
 see [Performance](#performance) — but I have not put a number on it, so I am
 not claiming one.
 
-**Narrow widths are not visually verified.** Checked at 1440px in Chrome. The
-375px breakpoints are ported rule-for-rule from the prototype and nothing in
-the layout uses a fixed width, but I ran out of time to put a real 375px
-viewport in front of it — so it is untested, not "probably fine". That is the
-first thing I would check.
+**Narrow widths are verified, but not on a real device.** Checked at 1440px and
+at a 375px layout viewport: no horizontal overflow, the shop grid falls to two
+columns, the bundle tiers to one, the desktop promise rail hides and the mobile
+strip takes over. Chrome will not size a window below roughly 500px, so the
+375px viewport came from zooming the layout viewport rather than from a device
+emulator. That exercises the breakpoints and the overflow behaviour; it does
+not exercise touch targets, real DPR, or iOS Safari's `svh` handling — which is
+the one place the hero's `min-height: 100svh` could still surprise me.
 
 ### What running it on a real store actually caught
 
