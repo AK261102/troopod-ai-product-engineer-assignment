@@ -1,0 +1,261 @@
+{
+  "_comment": [
+    "Seed catalogue for the Purelane development store.",
+    "",
+    "Nine sellable products and three bundles. Product copy, prices and rating",
+    "figures are taken from the prototype so the rebuilt sections can be compared",
+    "against it directly rather than against invented data.",
+    "",
+    "The brief asks for at least eight products including one sold out, one with no",
+    "image and one with a very long title. Those three are marked with `edgeCase`",
+    "below and are deliberately placed inside the bestsellers collection, so they",
+    "render in the shop grid where a reviewer will actually see them.",
+    "",
+    "Images are the prototype's own artwork, extracted from the base64 data URIs in",
+    "its CSS and rasterised to transparent PNG. Shopify does not accept SVG as a",
+    "product image, and using the original art means the rebuilt page renders",
+    "pixel-identically instead of drifting on stock photography."
+  ],
+
+  "collections": [
+    {
+      "handle": "bestsellers",
+      "title": "Bestsellers",
+      "description": "The products people reorder most."
+    },
+    {
+      "handle": "bundles",
+      "title": "Bundles",
+      "description": "Pre-built boxes, priced below buying the same products separately."
+    }
+  ],
+
+  "products": [
+    {
+      "handle": "kitchen-cleaner-foaming",
+      "title": "Kitchen cleaner, foaming",
+      "description": "Cuts through baked-on grease and everyday cooking grime without harsh solvents. Plant-derived surfactants, safe around food surfaces.",
+      "productType": "Kitchen",
+      "tags": ["kitchen", "bestseller"],
+      "price": "200.00",
+      "compareAtPrice": "299.00",
+      "sku": "PL-KIT-500",
+      "inventory": 120,
+      "image": "purelane-shot-kitchen-cleaner.png",
+      "imageAlt": "Purelane foaming kitchen cleaner spray bottle, 500 ml",
+      "collections": ["bestsellers"],
+      "metafields": {
+        "badge": "Best seller",
+        "benefit": "Cuts grease instantly",
+        "rating": 4.8,
+        "ratingCount": 254
+      }
+    },
+    {
+      "handle": "tap-cleaner-limescale-remover",
+      "title": "Tap cleaner & limescale remover",
+      "description": "Dissolves hard water scale on taps, showerheads and glass. Leaves chrome bright without scratching or etching.",
+      "productType": "Bathroom",
+      "tags": ["bathroom", "bestseller"],
+      "price": "200.00",
+      "compareAtPrice": "299.00",
+      "sku": "PL-TAP-500",
+      "inventory": 96,
+      "image": "purelane-shot-tap-cleaner.png",
+      "imageAlt": "Purelane tap cleaner and limescale remover spray bottle, 500 ml",
+      "collections": ["bestsellers"],
+      "metafields": {
+        "badge": "Best seller",
+        "benefit": "Melts hard water stains",
+        "rating": 4.8,
+        "ratingCount": 237
+      }
+    },
+    {
+      "handle": "copper-bronze-brass-cleaner",
+      "title": "Copper, bronze & brass cleaner",
+      "description": "Lifts tarnish and restores warmth to metal without abrasive polish. Safe on lacquered and unlacquered finishes.",
+      "productType": "Home",
+      "tags": ["home", "top-rated"],
+      "price": "200.00",
+      "compareAtPrice": "299.00",
+      "sku": "PL-MET-300",
+      "inventory": 64,
+      "image": "purelane-shot-metal-cleaner.png",
+      "imageAlt": "Purelane copper, bronze and brass cleaner pump bottle",
+      "collections": ["bestsellers"],
+      "metafields": {
+        "badge": "Top rated",
+        "benefit": "Restores tarnished metal",
+        "rating": 4.8,
+        "ratingCount": 231
+      }
+    },
+    {
+      "handle": "washing-machine-cleaner-descaler",
+      "title": "Washing machine cleaner & descaler",
+      "description": "Descales the drum and clears the detergent drawer of residue and odour. One tablet per month keeps a machine running clean.",
+      "productType": "Laundry",
+      "tags": ["laundry", "new"],
+      "price": "200.00",
+      "compareAtPrice": "299.00",
+      "sku": "PL-WMC-06",
+      "inventory": 150,
+      "image": "purelane-shot-machine-cleaner.png",
+      "imageAlt": "Purelane washing machine cleaner and descaler tablets carton",
+      "collections": ["bestsellers"],
+      "metafields": {
+        "badge": "New",
+        "benefit": "Deep-cleans your machine",
+        "rating": 4.8,
+        "ratingCount": 183
+      }
+    },
+    {
+      "handle": "floor-cleaner-herbal",
+      "title": "Natural herbal floor cleaner",
+      "description": "Neem and citrus concentrate for daily mopping. Kills 99.9% of germs and leaves no sticky film on stone or tile.",
+      "productType": "Home",
+      "tags": ["home"],
+      "price": "200.00",
+      "compareAtPrice": "299.00",
+      "sku": "PL-FLR-1L",
+      "inventory": 0,
+      "inventoryPolicy": "DENY",
+      "edgeCase": "sold-out",
+      "image": "purelane-floor.png",
+      "imageAlt": "Purelane natural herbal floor cleaner bottle, 1 litre",
+      "collections": ["bestsellers"],
+      "metafields": {
+        "badge": "Best seller",
+        "benefit": "Kills 99.9% germs",
+        "rating": 4.7,
+        "ratingCount": 149
+      }
+    },
+    {
+      "handle": "dishwash-gel-organic",
+      "title": "Organic dishwash liquid gel",
+      "description": "Cuts oil on the first pass and rinses clean without squeaking. Kind enough for daily use without gloves.",
+      "productType": "Kitchen",
+      "tags": ["kitchen"],
+      "price": "180.00",
+      "compareAtPrice": "269.00",
+      "sku": "PL-DSH-500",
+      "inventory": 88,
+      "edgeCase": "no-image",
+      "image": null,
+      "collections": ["bestsellers"],
+      "metafields": {
+        "benefit": "Squeaky clean dishes",
+        "rating": 4.8,
+        "ratingCount": 201
+      }
+    },
+    {
+      "handle": "gentle-hydrating-liquid-handwash",
+      "title": "Gentle hydrating liquid handwash with aloe vera, glycerine and cold-pressed coconut oil for everyday family use",
+      "description": "A mild, non-stripping handwash for hands that get washed twenty times a day. Aloe and glycerine hold moisture in; the coconut-derived base does the cleaning.",
+      "productType": "Skin",
+      "tags": ["skin"],
+      "price": "200.00",
+      "compareAtPrice": "299.00",
+      "sku": "PL-HND-500",
+      "inventory": 210,
+      "edgeCase": "long-title",
+      "image": "purelane-handwash.png",
+      "imageAlt": "Purelane gentle hydrating liquid handwash pump bottle",
+      "collections": ["bestsellers"],
+      "metafields": {
+        "badge": "Top rated",
+        "benefit": "Gentle hydration for hands",
+        "rating": 4.9,
+        "ratingCount": 312
+      }
+    },
+    {
+      "handle": "toilet-cleaner-nontoxic",
+      "title": "Non-toxic toilet cleaner",
+      "description": "Thick enough to cling under the rim, strong enough on limescale, with no chlorine bleach and no fumes to clear the room.",
+      "productType": "Bathroom",
+      "tags": ["bathroom"],
+      "price": "200.00",
+      "compareAtPrice": "299.00",
+      "sku": "PL-TLT-500",
+      "inventory": 74,
+      "image": "purelane-toilet.png",
+      "imageAlt": "Purelane non-toxic toilet cleaner bottle",
+      "collections": ["bestsellers"],
+      "metafields": {
+        "benefit": "Fights limescale in the bowl",
+        "rating": 4.7,
+        "ratingCount": 178
+      }
+    },
+    {
+      "handle": "laundry-detergent-nontoxic",
+      "title": "Non-toxic laundry detergent",
+      "description": "Low-suds concentrate for front and top loaders. Lifts oil and body odour at 30°C, so a cold wash still comes out properly clean.",
+      "productType": "Laundry",
+      "tags": ["laundry"],
+      "price": "249.00",
+      "compareAtPrice": "349.00",
+      "sku": "PL-LDY-1L",
+      "inventory": 132,
+      "image": "purelane-laundry.png",
+      "imageAlt": "Purelane non-toxic laundry detergent bottle, 1 litre",
+      "collections": ["bestsellers"],
+      "metafields": {
+        "benefit": "Removes tough stains & odour",
+        "rating": 4.8,
+        "ratingCount": 220
+      }
+    },
+
+    {
+      "handle": "hard-water-solution-kit",
+      "title": "Hard water solution kit",
+      "description": "Tap Cleaner and Toilet Cleaner together. A focused fix for hard water stains across the bathroom.",
+      "productType": "Bundle",
+      "tags": ["bundle"],
+      "price": "349.00",
+      "compareAtPrice": "598.00",
+      "sku": "PL-BDL-2",
+      "inventory": 60,
+      "image": "purelane-combo2.png",
+      "imageAlt": "Purelane two-product bundle: tap cleaner and toilet cleaner",
+      "collections": ["bundles"],
+      "metafields": { "benefit": "Two products, one flat price" }
+    },
+    {
+      "handle": "kitchen-essentials-combo",
+      "title": "Kitchen essentials combo",
+      "description": "Foaming Kitchen Cleaner, Dishwash Gel and Tap Cleaner. Everything for a sparkling kitchen, without picking each one separately.",
+      "productType": "Bundle",
+      "tags": ["bundle", "bestseller"],
+      "price": "499.00",
+      "compareAtPrice": "897.00",
+      "sku": "PL-BDL-3",
+      "inventory": 45,
+      "image": "purelane-kitchen.png",
+      "imageAlt": "Purelane three-product kitchen essentials bundle",
+      "collections": ["bundles"],
+      "metafields": { "badge": "Most popular", "benefit": "Three products, one flat price" }
+    },
+    {
+      "handle": "complete-home-bundle",
+      "title": "Complete home bundle",
+      "description": "Kitchen Cleaner, Laundry Detergent, Floor Cleaner, Toilet Cleaner and Handwash. Our biggest saving box.",
+      "productType": "Bundle",
+      "tags": ["bundle"],
+      "price": "799.00",
+      "compareAtPrice": "1495.00",
+      "sku": "PL-BDL-5",
+      "inventory": 30,
+      "image": "purelane-combo2.png",
+      "imageAlt": "Purelane five-product complete home bundle",
+      "collections": ["bundles"],
+      "metafields": { "badge": "Best value", "benefit": "Five products, one flat price" }
+    }
+  ]
+}
