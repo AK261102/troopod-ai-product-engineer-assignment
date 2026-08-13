@@ -1,0 +1,43 @@
+{%- comment -%}
+  Purelane brand typefaces — Outfit (display) and Inter (body).
+
+  The prototype loaded these with a plain <link rel="stylesheet"> to Google
+  Fonts, which is render-blocking: the browser will not paint until that CSS
+  arrives from a third-party origin. On the hero, which is the LCP element,
+  that is the single most expensive thing on the page.
+
+  Loaded here as a non-blocking stylesheet instead — the preload/onload swap
+  fetches at high priority without holding up first paint, and `display=swap`
+  means text is readable in the fallback face while the webfont arrives. The
+  <noscript> copy covers the small share of visitors where onload never fires.
+
+  The faces themselves are unchanged, because the brief is explicit that this
+  is a build and not a redesign: dropping the webfont would cost pixel
+  accuracy across every heading, and pixel accuracy is the first thing on the
+  list of what is being assessed.
+
+  The family names are exposed as custom properties so the rest of the build
+  never hardcodes a font stack.
+{%- endcomment -%}
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+{%- assign purelane_fonts_href = 'https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap' -%}
+
+<link
+  rel="preload"
+  as="style"
+  href="{{ purelane_fonts_href }}"
+  onload="this.onload=null;this.rel='stylesheet'"
+>
+<noscript>
+  <link rel="stylesheet" href="{{ purelane_fonts_href }}">
+</noscript>
+
+{% style %}
+  :root {
+    --pl-font-display: 'Outfit', system-ui, -apple-system, sans-serif;
+    --pl-font-body: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+{% endstyle %}

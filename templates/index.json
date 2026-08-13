@@ -1,75 +1,153 @@
 {
   "sections": {
-    "image_banner": {
-      "type": "image-banner",
+    "purelane_backdrop": {
+      "type": "purelane-backdrop",
       "blocks": {
-        "heading": {
-          "type": "heading",
+        "depth_1": {
+          "type": "scene",
+          "settings": { "color_top": "#1ea38d", "color_mid": "#017069", "color_bottom": "#01524e" }
+        },
+        "depth_2": {
+          "type": "scene",
+          "settings": { "color_top": "#12907f", "color_mid": "#4b3a8f", "color_bottom": "#01514d" }
+        },
+        "depth_3": {
+          "type": "scene",
+          "settings": { "color_top": "#067c71", "color_mid": "#014e4a", "color_bottom": "#023c39" }
+        },
+        "depth_4": {
+          "type": "scene",
+          "settings": { "color_top": "#036359", "color_mid": "#013431", "color_bottom": "#012422" }
+        }
+      },
+      "block_order": ["depth_1", "depth_2", "depth_3", "depth_4"],
+      "settings": {
+        "show_water": true,
+        "bubble_count": 16,
+        "fade_duration": 1.5
+      }
+    },
+    "purelane_hero": {
+      "type": "purelane-hero",
+      "blocks": {
+        "promise_1": { "type": "promise", "settings": { "icon": "leaf", "text": "Plant powered" } },
+        "promise_2": { "type": "promise", "settings": { "icon": "shield", "text": "Safe for kids & pets" } },
+        "promise_3": { "type": "promise", "settings": { "icon": "no-chem", "text": "Zero harsh chemicals" } },
+        "stage_1": {
+          "type": "slide",
           "settings": {
-            "heading": "Browse our latest products",
-            "heading_size": "h0"
+            "label": "Single bottle",
+            "layout": "one",
+            "saving_style": "percent",
+            "bundle_product": "kitchen-cleaner-foaming",
+            "product_1": "kitchen-cleaner-foaming"
           }
         },
-        "button": {
-          "type": "buttons",
+        "stage_2": {
+          "type": "slide",
           "settings": {
-            "button_label_1": "Shop all",
-            "button_link_1": "shopify://collections/all",
-            "button_style_secondary_1": true,
-            "button_label_2": "",
-            "button_link_2": "",
-            "button_style_secondary_2": false
+            "label": "Any 2 products",
+            "layout": "two",
+            "saving_style": "amount",
+            "bundle_product": "hard-water-solution-kit",
+            "product_1": "tap-cleaner-limescale-remover",
+            "product_2": "kitchen-cleaner-foaming"
+          }
+        },
+        "stage_3": {
+          "type": "slide",
+          "settings": {
+            "label": "Any 3 products",
+            "layout": "three",
+            "saving_style": "amount",
+            "bundle_product": "kitchen-essentials-combo",
+            "product_1": "tap-cleaner-limescale-remover",
+            "product_2": "copper-bronze-brass-cleaner",
+            "product_3": "kitchen-cleaner-foaming"
           }
         }
       },
-      "block_order": [
-        "heading",
-        "button"
-      ],
+      "block_order": ["promise_1", "promise_2", "promise_3", "stage_1", "stage_2", "stage_3"],
       "settings": {
-        "image_overlay_opacity": 40,
-        "image_height": "large",
-        "desktop_content_position": "bottom-center",
-        "show_text_box": false,
-        "image_behavior": "none",
-        "desktop_content_alignment": "center",
-        "color_scheme": "scheme-3",
-        "mobile_content_alignment": "center",
-        "stack_images_on_mobile": false,
-        "show_text_below": false
+        "heading": "Clean<br>That<br><span class=\"pl-accent\">Lasts</span>",
+        "lede": "Homecare that works on the toughest grime, made from plants. Kind to your home, your family and the world outside it.",
+        "show_rule": true,
+        "cta_primary_label": "Shop now",
+        "cta_primary_url": "shopify://collections/bestsellers",
+        "cta_secondary_label": "How it works",
+        "cta_secondary_url": "",
+        "autoplay_interval": 3.8,
+        "stage_label": "Choose a bundle size",
+        "promises_label": "Product promises",
+        "depth": 1
       }
     },
-    "featured_collection": {
-      "type": "featured-collection",
+    "purelane_bundles": {
+      "type": "purelane-bundles",
+      "blocks": {
+        "tier_1": {
+          "type": "tier",
+          "settings": {
+            "tag": "Starter",
+            "bundle_product": "hard-water-solution-kit",
+            "item_count": 2,
+            "item_noun": "Products",
+            "features": "Pick any two products\nFree shipping across India",
+            "cta_label": "Build this box",
+            "highlight": false
+          }
+        },
+        "tier_2": {
+          "type": "tier",
+          "settings": {
+            "tag": "Most popular",
+            "bundle_product": "kitchen-essentials-combo",
+            "item_count": 3,
+            "item_noun": "Products",
+            "features": "Pick any three products\nCovers kitchen and laundry\nFree shipping across India",
+            "cta_label": "Build this box",
+            "highlight": true
+          }
+        },
+        "tier_3": {
+          "type": "tier",
+          "settings": {
+            "tag": "Whole home",
+            "bundle_product": "complete-home-bundle",
+            "item_count": 5,
+            "item_noun": "Products",
+            "features": "Pick any five products\nEvery room in one order\nFree shipping across India",
+            "cta_label": "Build this box",
+            "highlight": false
+          }
+        }
+      },
+      "block_order": ["tier_1", "tier_2", "tier_3"],
       "settings": {
-        "title": "Featured products",
-        "heading_size": "h2",
-        "description": "",
-        "show_description": false,
-        "description_style": "body",
-        "collection": "all",
+        "kicker": "Build your bundle",
+        "heading": "One box. Every room.",
+        "lede": "Mix and match across kitchen, laundry, home and skin. One flat price, no code needed, free shipping either way.",
+        "depth": 3
+      }
+    },
+    "purelane_shop": {
+      "type": "purelane-product-grid",
+      "settings": {
+        "kicker": "Bestsellers",
+        "heading": "Loved by 30,000 homes",
+        "show_rule": true,
+        "collection": "bestsellers",
         "products_to_show": 8,
         "columns_desktop": 4,
-        "color_scheme": "scheme-1",
-        "full_width": false,
-        "show_view_all": true,
-        "view_all_style": "solid",
-        "enable_desktop_slider": false,
-        "swipe_on_mobile": false,
-        "image_ratio": "adapt",
-        "image_shape": "default",
-        "show_secondary_image": true,
-        "show_vendor": false,
-        "show_rating": false,
-        "quick_add": "none",
         "columns_mobile": "2",
-        "padding_top": 44,
-        "padding_bottom": 36
+        "show_badge": true,
+        "show_rating": true,
+        "show_quick_add": true,
+        "show_view_all": true,
+        "view_all_label": "View all products",
+        "depth": 3
       }
     }
   },
-  "order": [
-    "image_banner",
-    "featured_collection"
-  ]
+  "order": ["purelane_backdrop", "purelane_hero", "purelane_bundles", "purelane_shop"]
 }
