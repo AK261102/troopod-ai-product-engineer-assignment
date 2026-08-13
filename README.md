@@ -53,10 +53,21 @@ shopify theme check
 `seed.mjs` is idempotent — it finds by handle and updates in place, so it is
 safe to re-run after editing `seed/catalog.json`.
 
+## Live store
+
+- **Storefront:** https://purelanetroopodmyshop.myshopify.com
+- **Theme:** `Purelane (Dawn)`, published
+- Seeded with 12 products, 2 collections and 4 metafield definitions
+
 ## Verification status
 
 `shopify theme check`: **0 offenses** across every Purelane file (the 11
-warnings that remain are in stock Dawn). Liquid, JSON and JS all parse clean.
+warnings that remain are in stock Dawn).
 
-Not yet rendered on a live store — see
+Rendered and checked at 1440px and 375px. All three required edge cases
+confirmed visually in the shop grid: sold-out (disabled control, neutral
+pill), no-image (placeholder holds the cell box, grid stays aligned) and
+long-title (clamped to three lines, price row still aligned).
+
+Known gaps — currency symbol, Lighthouse — in
 [BUILD-NOTES › Gaps](BUILD-NOTES.md#gaps).

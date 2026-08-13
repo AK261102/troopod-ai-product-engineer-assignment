@@ -27,6 +27,29 @@
 {{ 'purelane-outfit.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
 {{ 'purelane-inter.woff2' | asset_url | preload_tag: as: 'font', type: 'font/woff2', crossorigin: 'anonymous' }}
 
+{%- comment -%}
+  The two shared layers load here, once, rather than from each section.
+
+  Emitting them per section looked harmless — browsers de-duplicate the
+  *fetch* — but a duplicate <link> still contributes its rules at that
+  position in the document. So a section further down the page re-inserted
+  base.css *after* the hero's stylesheet, and any equal-specificity pair
+  silently flipped winner based on section order. It cost me
+  `.pl-glass-2 { position: relative }` beating
+  `.pl-hero__badges { position: absolute }`, which moved the promise rail from
+  the right edge of the hero to the left.
+
+  Loading them once, ahead of every section stylesheet, makes the cascade a
+  property of the architecture instead of something each section has to
+  defend against with specificity.
+
+  Both files are scoped — base.css to the .purelane wrapper, components.css to
+  pl- prefixed classes — so loading them site-wide changes nothing on Dawn's
+  own templates.
+{%- endcomment -%}
+{{ 'purelane-base.css' | asset_url | stylesheet_tag }}
+{{ 'purelane-components.css' | asset_url | stylesheet_tag }}
+
 {% style %}
   @font-face {
     font-family: 'Purelane Outfit';

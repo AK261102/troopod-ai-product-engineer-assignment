@@ -5,22 +5,43 @@
       "blocks": {
         "depth_1": {
           "type": "scene",
-          "settings": { "color_top": "#1ea38d", "color_mid": "#017069", "color_bottom": "#01524e" }
+          "settings": {
+            "color_top": "#1ea38d",
+            "color_mid": "#017069",
+            "color_bottom": "#01524e"
+          }
         },
         "depth_2": {
           "type": "scene",
-          "settings": { "color_top": "#12907f", "color_mid": "#4b3a8f", "color_bottom": "#01514d" }
+          "settings": {
+            "color_top": "#12907f",
+            "color_mid": "#4b3a8f",
+            "color_bottom": "#01514d"
+          }
         },
         "depth_3": {
           "type": "scene",
-          "settings": { "color_top": "#067c71", "color_mid": "#014e4a", "color_bottom": "#023c39" }
+          "settings": {
+            "color_top": "#067c71",
+            "color_mid": "#014e4a",
+            "color_bottom": "#023c39"
+          }
         },
         "depth_4": {
           "type": "scene",
-          "settings": { "color_top": "#036359", "color_mid": "#013431", "color_bottom": "#012422" }
+          "settings": {
+            "color_top": "#036359",
+            "color_mid": "#013431",
+            "color_bottom": "#012422"
+          }
         }
       },
-      "block_order": ["depth_1", "depth_2", "depth_3", "depth_4"],
+      "block_order": [
+        "depth_1",
+        "depth_2",
+        "depth_3",
+        "depth_4"
+      ],
       "settings": {
         "show_water": true,
         "bubble_count": 16,
@@ -30,9 +51,27 @@
     "purelane_hero": {
       "type": "purelane-hero",
       "blocks": {
-        "promise_1": { "type": "promise", "settings": { "icon": "leaf", "text": "Plant powered" } },
-        "promise_2": { "type": "promise", "settings": { "icon": "shield", "text": "Safe for kids & pets" } },
-        "promise_3": { "type": "promise", "settings": { "icon": "no-chem", "text": "Zero harsh chemicals" } },
+        "promise_1": {
+          "type": "promise",
+          "settings": {
+            "icon": "leaf",
+            "text": "Plant powered"
+          }
+        },
+        "promise_2": {
+          "type": "promise",
+          "settings": {
+            "icon": "shield",
+            "text": "Safe for kids & pets"
+          }
+        },
+        "promise_3": {
+          "type": "promise",
+          "settings": {
+            "icon": "no-chem",
+            "text": "Zero harsh chemicals"
+          }
+        },
         "stage_1": {
           "type": "slide",
           "settings": {
@@ -67,7 +106,14 @@
           }
         }
       },
-      "block_order": ["promise_1", "promise_2", "promise_3", "stage_1", "stage_2", "stage_3"],
+      "block_order": [
+        "promise_1",
+        "promise_2",
+        "promise_3",
+        "stage_1",
+        "stage_2",
+        "stage_3"
+      ],
       "settings": {
         "heading": "Clean\nThat",
         "heading_accent": "Lasts",
@@ -95,7 +141,11 @@
             "item_noun": "Products",
             "features": "Pick any two products\nFree shipping across India",
             "cta_label": "Build this box",
-            "highlight": false
+            "highlight": false,
+            "products": [
+              "tap-cleaner-limescale-remover",
+              "toilet-cleaner-nontoxic"
+            ]
           }
         },
         "tier_2": {
@@ -107,7 +157,12 @@
             "item_noun": "Products",
             "features": "Pick any three products\nCovers kitchen and laundry\nFree shipping across India",
             "cta_label": "Build this box",
-            "highlight": true
+            "highlight": true,
+            "products": [
+              "kitchen-cleaner-foaming",
+              "tap-cleaner-limescale-remover",
+              "dishwash-gel-organic"
+            ]
           }
         },
         "tier_3": {
@@ -119,11 +174,22 @@
             "item_noun": "Products",
             "features": "Pick any five products\nEvery room in one order\nFree shipping across India",
             "cta_label": "Build this box",
-            "highlight": false
+            "highlight": false,
+            "products": [
+              "kitchen-cleaner-foaming",
+              "tap-cleaner-limescale-remover",
+              "floor-cleaner-herbal",
+              "toilet-cleaner-nontoxic",
+              "laundry-detergent-nontoxic"
+            ]
           }
         }
       },
-      "block_order": ["tier_1", "tier_2", "tier_3"],
+      "block_order": [
+        "tier_1",
+        "tier_2",
+        "tier_3"
+      ],
       "settings": {
         "kicker": "Build your bundle",
         "heading": "One box. Every room.",
@@ -150,5 +216,10 @@
       }
     }
   },
-  "order": ["purelane_backdrop", "purelane_hero", "purelane_bundles", "purelane_shop"]
+  "order": [
+    "purelane_backdrop",
+    "purelane_hero",
+    "purelane_bundles",
+    "purelane_shop"
+  ]
 }

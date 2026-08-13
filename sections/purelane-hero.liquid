@@ -23,8 +23,6 @@
     inherit somebody else's line breaks.
 {%- endcomment -%}
 
-{{ 'purelane-base.css' | asset_url | stylesheet_tag }}
-{{ 'purelane-components.css' | asset_url | stylesheet_tag }}
 {{ 'purelane-hero.css' | asset_url | stylesheet_tag }}
 
 {%- liquid
@@ -155,11 +153,23 @@
                   media snippet, so the no-image fallback is the same one the
                   grid and the tiers use.
                 {%- endcomment -%}
+                {%- comment -%}
+                  Read explicitly rather than through a built-up key. Section
+                  and block settings are a drop, not a plain hash, so dynamic
+                  bracket lookup is not something to rely on — it fails
+                  silently and every product just disappears.
+                {%- endcomment -%}
                 {%- assign slots = 'a,b,c' | split: ',' -%}
                 {%- for slot in slots -%}
                   {%- liquid
-                    assign key = 'product_' | append: forloop.index
-                    assign p = block.settings[key]
+                    assign p = null
+                    if forloop.index == 1
+                      assign p = block.settings.product_1
+                    elsif forloop.index == 2
+                      assign p = block.settings.product_2
+                    else
+                      assign p = block.settings.product_3
+                    endif
                     assign item_class = 'pl-stage__item pl-stage__item--' | append: slot | append: ' pl-stage__item--d' | append: forloop.index
                   -%}
                   {%- if p != blank -%}

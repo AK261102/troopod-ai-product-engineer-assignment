@@ -370,17 +370,23 @@
    and script-error all degrade to fully readable content.
    -------------------------------------------------------------------------- */
 
+/* The hidden and revealed states are mutually exclusive classes, never both
+   at once. An earlier version stacked them (`.pl-rv--armed.pl-rv--in`) and
+   relied on the compound selector out-specifying the base one — which is the
+   kind of thing that works until some other rule joins the cascade, and when
+   it loses, the whole page is invisible. JS swaps one class for the other, so
+   there is no contest to lose. */
 .purelane .pl-rv--armed {
   opacity: 0;
   transform: translateY(30px);
   filter: blur(7px);
-  transition: opacity 0.95s var(--pl-ease), transform 0.95s var(--pl-ease), filter 0.95s var(--pl-ease);
 }
 
-.purelane .pl-rv--armed.pl-rv--in {
+.purelane .pl-rv--in {
   opacity: 1;
   transform: none;
   filter: none;
+  transition: opacity 0.95s var(--pl-ease), transform 0.95s var(--pl-ease), filter 0.95s var(--pl-ease);
 }
 
 .purelane .pl-rv--d1 { transition-delay: 0.09s; }

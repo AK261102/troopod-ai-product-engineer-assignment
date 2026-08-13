@@ -15,12 +15,16 @@
   full collection.
 {%- endcomment -%}
 
-{{ 'purelane-base.css' | asset_url | stylesheet_tag }}
-{{ 'purelane-components.css' | asset_url | stylesheet_tag }}
 {{ 'purelane-product-grid.css' | asset_url | stylesheet_tag }}
 
 {%- liquid
-  assign collection = collections[section.settings.collection]
+  comment
+    A `collection` setting hands Liquid the Collection object itself, not a
+    handle — so `collections[section.settings.collection]` looks up a
+    collection whose handle is an object, gets nil, and every store renders
+    the empty state no matter what the merchant picked.
+  endcomment
+  assign collection = section.settings.collection
   assign limit = section.settings.products_to_show
 
   assign products = collection.products

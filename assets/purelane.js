@@ -96,11 +96,13 @@
       function (entries) {
         entries.forEach(function (entry) {
           if (!entry.isIntersecting) return;
+          // Swap, never stack — see the note in purelane-base.css.
+          entry.target.classList.remove('pl-rv--armed');
           entry.target.classList.add('pl-rv--in');
           observer.unobserve(entry.target);
         });
       },
-      { rootMargin: '0px 0px -12% 0px', threshold: 0.12 }
+      { rootMargin: '0px 0px -10% 0px', threshold: 0 }
     );
 
     targets.forEach(function (el) {

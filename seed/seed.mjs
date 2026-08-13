@@ -109,24 +109,76 @@ const DEFINITIONS = [
     description: 'One-line benefit shown under the product in bundle and combo layouts.',
     ownerType: 'PRODUCT',
   },
+  // On ratings, and why there are two namespaces:
+  //
+  // `reviews.rating` / `reviews.rating_count` are the keys Shopify's own
+  // Product Reviews app and the major third-party apps write to, so the card
+  // reads them first. But `reviews` is a *reserved* namespace:
+  // metafieldDefinitionCreate refuses it ("reserved for standard
+  // definitions"), and no standard template is offered for it until such an
+  // app is installed — verified by paginating all 5,000 templates on this
+  // store, where the reviews namespace does not appear at all.
+  //
+  // Values written to a namespace with no definition are still readable in
+  // Liquid, so the storefront renders correctly — but there is no admin UI,
+  // so a merchant cannot edit them. That fails the merchant-editable bar.
+  //
+  // So `custom.rating` / `custom.rating_count` are defined as the editable
+  // fallback, and the card reads reviews.* first, custom.* second. A real
+  // review app wins automatically when one exists; the merchant stays in
+  // control when one does not.
   {
     name: 'Rating',
-    namespace: 'reviews',
+    namespace: 'custom',
     key: 'rating',
     type: 'rating',
-    description: 'Average review score. Standard Shopify namespace, so review apps populate it too.',
+    description: 'Average review score shown on product cards. A review app writing to reviews.rating overrides this.',
     ownerType: 'PRODUCT',
-    validations: [{ name: 'scale_min', value: '1.0' }, { name: 'scale_max', value: '5.0' }],
+    validations: [
+      { name: 'scale_min', value: '1.0' },
+      { name: 'scale_max', value: '5.0' },
+    ],
   },
   {
     name: 'Rating count',
-    namespace: 'reviews',
+    namespace: 'custom',
     key: 'rating_count',
     type: 'number_integer',
     description: 'Number of reviews behind the average.',
     ownerType: 'PRODUCT',
   },
 ];
+
+async function enableStandardDefinition(def) {
+  const templates = await gql(
+    `query {
+      standardMetafieldDefinitionTemplates(first: 250) {
+        nodes { id name namespace key ownerTypes }
+      }
+    }`
+  );
+
+  const template = templates.standardMetafieldDefinitionTemplates.nodes.find(
+    (t) => t.namespace === def.namespace && t.key === def.key && t.ownerTypes.includes(def.ownerType)
+  );
+
+  if (!template) {
+    console.log(`  ! ${def.namespace}.${def.key} — no standard template found, skipping`);
+    return;
+  }
+
+  await gql(
+    `mutation($id: ID!, $ownerType: MetafieldOwnerType!) {
+      standardMetafieldDefinitionEnable(id: $id, ownerType: $ownerType) {
+        createdDefinition { id }
+        userErrors { field message }
+      }
+    }`,
+    { id: template.id, ownerType: def.ownerType }
+  );
+
+  console.log(`  + ${def.namespace}.${def.key} (standard definition enabled)`);
+}
 
 async function ensureDefinitions() {
   console.log('\nMetafield definitions');
@@ -146,6 +198,11 @@ async function ensureDefinitions() {
       continue;
     }
 
+    if (def.standard) {
+      await enableStandardDefinition(def);
+      continue;
+    }
+
     await gql(
       `mutation($definition: MetafieldDefinitionInput!) {
         metafieldDefinitionCreate(definition: $definition) {
@@ -161,6 +218,42 @@ async function ensureDefinitions() {
 }
 
 /* ------------------------------------------------------------------ */
+/* Sales channel publication                                            */
+/*                                                                      */
+/* productCreate does NOT publish to the Online Store. Everything is     */
+/* created correctly, the Admin API reports it correctly, and the        */
+/* storefront renders nothing at all — collections come back empty and   */
+/* product settings resolve to blank. Publishing is a separate call.     */
+/* ------------------------------------------------------------------ */
+
+let onlineStorePublicationId = null;
+
+async function getOnlineStorePublicationId() {
+  if (onlineStorePublicationId) return onlineStorePublicationId;
+
+  const res = await gql(`query { publications(first: 25) { nodes { id name } } }`);
+  const pub =
+    res.publications.nodes.find((p) => p.name === 'Online Store') ?? res.publications.nodes[0];
+
+  if (!pub) throw new Error('No sales channel publication found — is the Online Store channel installed?');
+
+  onlineStorePublicationId = pub.id;
+  return pub.id;
+}
+
+async function publish(id) {
+  const publicationId = await getOnlineStorePublicationId();
+  await gql(
+    `mutation($id: ID!, $input: [PublicationInput!]!) {
+      publishablePublish(id: $id, input: $input) {
+        userErrors { field message }
+      }
+    }`,
+    { id, input: [{ publicationId }] }
+  );
+}
+
+/* ------------------------------------------------------------------ */
 /* Collections                                                          */
 /* ------------------------------------------------------------------ */
 
@@ -171,6 +264,7 @@ async function ensureCollection(col) {
   );
 
   if (found.collections.nodes.length) {
+    await publish(found.collections.nodes[0].id);
     console.log(`  = ${col.handle}`);
     return found.collections.nodes[0].id;
   }
@@ -185,6 +279,7 @@ async function ensureCollection(col) {
     { input: { handle: col.handle, title: col.title, descriptionHtml: col.description } }
   );
 
+  await publish(created.collectionCreate.collection.id);
   console.log(`  + ${col.handle}`);
   return created.collectionCreate.collection.id;
 }
@@ -239,9 +334,11 @@ function metafieldsFor(product) {
   if (m.badge) out.push({ namespace: 'custom', key: 'badge', type: 'single_line_text_field', value: m.badge });
   if (m.benefit) out.push({ namespace: 'custom', key: 'benefit', type: 'single_line_text_field', value: m.benefit });
 
+  // Seeded into `custom`, which has a definition and is therefore editable in
+  // the admin. `reviews.*` is left for a real review app to own.
   if (m.rating != null) {
     out.push({
-      namespace: 'reviews',
+      namespace: 'custom',
       key: 'rating',
       type: 'rating',
       value: JSON.stringify({ value: String(m.rating), scale_min: '1.0', scale_max: '5.0' }),
@@ -249,7 +346,7 @@ function metafieldsFor(product) {
   }
 
   if (m.ratingCount != null) {
-    out.push({ namespace: 'reviews', key: 'rating_count', type: 'number_integer', value: String(m.ratingCount) });
+    out.push({ namespace: 'custom', key: 'rating_count', type: 'number_integer', value: String(m.ratingCount) });
   }
 
   return out;
@@ -305,6 +402,8 @@ async function seedProduct(product, collectionIds) {
     productId = data.productCreate.product.id;
     console.log(`  + ${label}`);
   }
+
+  await publish(productId);
 
   /* ---- image ---------------------------------------------------- */
 

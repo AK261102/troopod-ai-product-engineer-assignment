@@ -24,6 +24,28 @@
   background: var(--pl-brand);
 }
 
+/* Dawn's base.css ships this:
+     a:empty, ul:empty, dl:empty, div:empty, section:empty, article:empty,
+     p:empty, h1:empty … { display: none }
+
+   The depth layers and the vignette are *deliberately* empty divs — they
+   paint nothing but a gradient, so they have no children. `div:empty` has
+   specificity (0,1,1), which beats a bare `.pl-scene` at (0,1,0), so Dawn
+   was hiding the entire backdrop and the page fell back to the flat brand
+   colour underneath.
+
+   Qualifying with the parent takes these to (0,2,0) and settles it. Worth
+   knowing for any prototype port: purely decorative empty elements are
+   invisible on Dawn by default.
+
+   Only the two genuinely-empty elements are listed. `.pl-bub` has span
+   children, so Dawn never hid it — and forcing it visible here would
+   outrank the mobile and reduced-motion rules that deliberately hide it. */
+.pl-scenes .pl-scene,
+.pl-scenes .pl-vig {
+  display: block;
+}
+
 .pl-scene {
   position: absolute;
   inset: 0;

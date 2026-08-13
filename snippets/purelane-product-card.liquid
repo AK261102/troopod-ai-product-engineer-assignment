@@ -44,8 +44,31 @@
   endif
 
   assign badge = product.metafields.custom.badge.value
+
+  comment
+    Ratings are read from the standard `reviews` namespace first, then fall
+    back to `custom`.
+
+    `reviews.rating` / `reviews.rating_count` are the keys Shopify's own
+    Product Reviews app and the major third-party apps (Judge.me, Loox,
+    Okendo, Yotpo) write to — so the day this store installs one, the cards
+    populate from real review data with no theme change.
+
+    But `reviews` is a reserved namespace: until such an app is installed,
+    Shopify offers no standard definition for it, which means no admin UI and
+    therefore nothing a merchant can edit. So `custom.rating` /
+    `custom.rating_count` are defined as the editable fallback.
+
+    Reading both, in that order, means the app wins when there is one and the
+    merchant stays in control when there is not.
+  endcomment
   assign rating = product.metafields.reviews.rating.value
   assign rating_count = product.metafields.reviews.rating_count.value
+
+  if rating == blank
+    assign rating = product.metafields.custom.rating.value
+    assign rating_count = product.metafields.custom.rating_count.value
+  endif
 
   assign delay = index | default: 0 | modulo: 5
 -%}

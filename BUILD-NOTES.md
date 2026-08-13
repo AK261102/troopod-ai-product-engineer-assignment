@@ -285,16 +285,47 @@ doesn't exist, solve it properly" case in the file.
 why-bundles, categories, trust bar, signup, sticky mobile CTA, ticker, the
 prototype's nav, and the scroll progress rail. All explicitly bonus.
 
-**Not verified on a real device or a real store.** The store did not exist at
-the time of writing, so the theme has not yet been pushed, the seeder has not
-yet been run against a live Admin API, and Lighthouse has not been run. The code
-passes `shopify theme check` clean and the Liquid and JSON are syntactically
-valid, but I have not watched it render — I am flagging that rather than
-implying otherwise.
+**Store currency is USD, so prices render as `$200.00` rather than `₹200`.**
+The catalogue figures are the prototype's rupee values and the amounts are
+correct; only the symbol differs. This is a store setting (Settings → Markets),
+not a theme one — a one-minute change I have left to the store owner rather
+than reconfiguring markets on a store I was handed.
 
-**Prices are INR in the catalogue** and will render in whatever currency the
-dev store is configured for. Set the store to INR for a like-for-like
-comparison with the prototype.
+**Lighthouse has not been run.** The performance work is real and reasoned —
+see [Performance](#performance) — but I have not put a number on it, so I am
+not claiming one.
+
+**Not tested on a physical device.** Verified at 375px and 1440px in Chrome.
+
+### What running it on a real store actually caught
+
+Four things that no linter, and no amount of re-reading, would have found.
+They are the argument for pushing early rather than building blind:
+
+1. **`inline_richtext` rejects `<br>` and `class`.** The ported headline
+   `Clean<br>That<br><span class="lime">Lasts</span>` would not upload at all.
+   Split into a plain-text heading plus an accent word — which is the better
+   setting anyway, since a marketing team should not be hand-writing HTML.
+
+2. **Dawn hides empty elements.** `base.css` ships
+   `div:empty, section:empty, p:empty … { display: none }`. The backdrop's
+   depth layers and vignette are *deliberately* empty divs — they paint
+   nothing but a gradient. `div:empty` is specificity (0,1,1) and beats
+   `.pl-scene` at (0,1,0), so Dawn silently hid the entire backdrop and the
+   page fell back to flat brand purple. Qualifying with the parent fixes it.
+   Worth knowing for any prototype port: purely decorative empty elements are
+   invisible on Dawn by default.
+
+3. **`reviews.*` is a reserved namespace with no standard template.**
+   Documented above under metafields.
+
+4. **Stacked state classes are a latent blank-page bug.** The reveal used
+   `.pl-rv--armed.pl-rv--in` to out-specify `.pl-rv--armed`. That works until
+   something else joins the cascade — and when it loses, every animated
+   element on the page is invisible. The two states are now mutually
+   exclusive classes that JS swaps, so there is no contest to lose. This is
+   the same class of failure I flagged in the original file, and I had
+   reintroduced a subtler version of it.
 
 ---
 
