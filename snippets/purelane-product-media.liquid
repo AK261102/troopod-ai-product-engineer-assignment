@@ -1,0 +1,79 @@
+{%- comment -%}
+  Purelane product media — the single image renderer for the whole build.
+
+  Used by the shop grid cards, the bundle tier strip and the hero stage. The
+  prototype drew "product images" two different ways: CSS `background-image`
+  with a base64 data URI plus a hardcoded `aspect-ratio`, and 2.9KB of inline
+  <svg>. Neither can show a real product, neither can be lazy-loaded, neither
+  reports intrinsic dimensions, and the background-image variant is invisible
+  to assistive tech and to print.
+
+  This renders a real <img> with srcset, intrinsic width/height (so it costs
+  no layout shift) and a genuine fallback for the no-image edge case.
+
+  Sizing is height-driven to match the prototype, where every bottle was sized
+  by height and took its width from the artwork's aspect ratio. `--pl-media-h`
+  is set by the calling section.
+
+  Accepts:
+    product  - {Product} required
+    image    - {Image}   optional override, defaults to product.featured_image
+    height   - {String}  CSS length for --pl-media-h (default: 100%)
+    loading  - {String}  lazy | eager  (default: lazy)
+    sizes    - {String}  sizes attribute (default: a sane fixed-height guess)
+    class    - {String}  extra classes
+    alt      - {String}  override; defaults to the image's own alt, then title
+
+  Usage:
+    {% render 'purelane-product-media', product: product, height: '150px' %}
+{%- endcomment -%}
+
+{%- liquid
+  assign media = image | default: product.featured_image
+  assign loading = loading | default: 'lazy'
+  assign sizes = sizes | default: '(max-width: 760px) 40vw, 220px'
+
+  assign alt_text = alt
+  if alt_text == blank
+    assign alt_text = media.alt
+  endif
+  if alt_text == blank
+    assign alt_text = product.title
+  endif
+-%}
+
+<div
+  class="pl-media {% if media == blank %}pl-media--empty{% endif %} {{ class }}"
+  {% if height %}style="--pl-media-h: {{ height }};"{% endif %}
+>
+  {%- if media != blank -%}
+    <img
+      class="pl-media__img"
+      src="{{ media | image_url: width: 400 }}"
+      srcset="
+        {{ media | image_url: width: 200 }} 200w,
+        {{ media | image_url: width: 400 }} 400w,
+        {{ media | image_url: width: 600 }} 600w,
+        {{ media | image_url: width: 900 }} 900w
+      "
+      sizes="{{ sizes }}"
+      width="{{ media.width }}"
+      height="{{ media.height }}"
+      alt="{{ alt_text | escape }}"
+      loading="{{ loading }}"
+      {% if loading == 'eager' %}fetchpriority="high"{% endif %}
+      decoding="async"
+    >
+  {%- else -%}
+    {%- comment -%}
+      No-image edge case. A collapsed or zero-height cell would break the grid
+      alignment the design depends on, so the placeholder occupies exactly the
+      same box as a real image and stays on-brand rather than falling back to
+      Dawn's grey SVG.
+    {%- endcomment -%}
+    <div class="pl-media__fallback" role="img" aria-label="{{ alt_text | escape }}">
+      {% render 'purelane-icon', icon: 'leaf' %}
+      <span>{{ 'general.accessibility.image_unavailable' | t | default: 'Image coming soon' }}</span>
+    </div>
+  {%- endif -%}
+</div>

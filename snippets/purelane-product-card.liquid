@@ -1,0 +1,124 @@
+{%- comment -%}
+  Purelane product card.
+
+  The prototype's card was a static <article> with a decorative <button> that
+  did nothing. This one is a real card: the title links to the product, the
+  button posts to /cart/add, and the three seeded edge cases are handled here
+  rather than in each consuming section.
+
+  Edge cases
+    sold out   - badge on the image, button disabled and relabelled, form not
+                 submittable. `aria-disabled` plus `disabled` so the reason is
+                 announced rather than the control just going quiet.
+    no image   - delegated to purelane-product-media, which keeps the cell's
+                 box intact so the grid stays aligned.
+    long title - clamped to three lines with `-webkit-line-clamp`. The full
+                 title stays in the DOM (and in the link's accessible name),
+                 so nothing is lost to screen readers or to SEO.
+
+  Accepts:
+    product       - {Product} required
+    heading_tag   - {String}  h3 (default) | h4 ...
+    show_rating   - {Boolean} default true
+    show_badge    - {Boolean} default true
+    show_quick_add- {Boolean} default true
+    loading       - {String}  lazy | eager
+    index         - {Number}  card position, drives the reveal stagger
+
+  Usage:
+    {% render 'purelane-product-card', product: product, index: forloop.index0 %}
+{%- endcomment -%}
+
+{%- liquid
+  assign heading_tag = heading_tag | default: 'h3'
+  assign v = product.selected_or_first_available_variant
+
+  if show_rating == nil
+    assign show_rating = true
+  endif
+  if show_badge == nil
+    assign show_badge = true
+  endif
+  if show_quick_add == nil
+    assign show_quick_add = true
+  endif
+
+  assign badge = product.metafields.custom.badge.value
+  assign rating = product.metafields.reviews.rating.value
+  assign rating_count = product.metafields.reviews.rating_count.value
+
+  assign delay = index | default: 0 | modulo: 5
+-%}
+
+<article class="pl-card pl-glass pl-rv {% if delay > 0 %}pl-rv--d{{ delay }}{% endif %}">
+  <div class="pl-card__shot">
+    {%- if product.available == false -%}
+      <span class="pl-card__pill pl-card__pill--out">{{ 'products.product.sold_out' | t }}</span>
+    {%- elsif show_badge and badge != blank -%}
+      <span class="pl-card__pill">{{ badge }}</span>
+    {%- endif -%}
+
+    <a class="pl-card__shot-link" href="{{ product.url }}" tabindex="-1" aria-hidden="true">
+      {% render 'purelane-product-media',
+        product: product,
+        height: 'var(--pl-card-shot-h)',
+        loading: loading,
+        sizes: '(max-width: 860px) 45vw, 260px'
+      %}
+    </a>
+  </div>
+
+  <{{ heading_tag }} class="pl-card__title">
+    <a href="{{ product.url }}" class="pl-card__title-link">{{ product.title | escape }}</a>
+  </{{ heading_tag }}>
+
+  {%- if show_rating and rating != blank -%}
+    <div class="pl-card__rate">
+      <b>
+        <span aria-hidden="true">★</span>
+        {{ rating.rating | round: 1 }}
+      </b>
+      <span aria-hidden="true">·</span>
+      <span>
+        {%- if rating_count -%}
+          {{ rating_count }} reviews
+        {%- else -%}
+          out of {{ rating.scale_max }}
+        {%- endif -%}
+      </span>
+      <span class="pl-visually-hidden">
+        Rated {{ rating.rating }} out of {{ rating.scale_max }}{% if rating_count %} from {{ rating_count }} reviews{% endif %}
+      </span>
+    </div>
+  {%- endif -%}
+
+  {% render 'purelane-price', product: product, style: 'card', saving: 'percent' %}
+
+  {%- if show_quick_add -%}
+    {%- if product.available -%}
+      {%- form 'product',
+        product,
+        id: null,
+        class: 'pl-card__form',
+        novalidate: 'novalidate',
+        data-purelane-add: ''
+      -%}
+        <input type="hidden" name="id" value="{{ v.id }}">
+        <input type="hidden" name="quantity" value="1">
+        <button
+          type="submit"
+          name="add"
+          class="pl-btn pl-btn--ghost pl-btn--sm pl-btn--block"
+        >
+          <span class="pl-card__cta-text">{{ 'products.product.add_to_cart' | t }}</span>
+          <span class="pl-visually-hidden">— {{ product.title | escape }}</span>
+        </button>
+      {%- endform -%}
+    {%- else -%}
+      <button type="button" class="pl-btn pl-btn--ghost pl-btn--sm pl-btn--block" disabled aria-disabled="true">
+        {{ 'products.product.sold_out' | t }}
+        <span class="pl-visually-hidden">— {{ product.title | escape }}</span>
+      </button>
+    {%- endif -%}
+  {%- endif -%}
+</article>

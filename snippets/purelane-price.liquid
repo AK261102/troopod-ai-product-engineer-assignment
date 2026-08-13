@@ -1,0 +1,61 @@
+{%- comment -%}
+  Purelane price block — one renderer for every price in the build.
+
+  The prototype wrote prices four different ways with four different class
+  names (`.pr`, `.prow`, `.price`, `.ptag .val`) for what is the same three
+  facts: current price, was-price, saving. This emits one structure; sections
+  restyle it via the modifier class.
+
+  Every figure comes from the platform. Nothing here is typed by a merchant
+  into a section setting, so the page can never disagree with checkout.
+
+  Accepts:
+    product  - {Product} required
+    variant  - {Variant} optional, defaults to product.selected_or_first_available_variant
+    style    - {String}  card | combo | tier | flag  (visual variant)
+    saving   - {String}  percent | amount | none     (default: percent)
+
+  Usage:
+    {% render 'purelane-price', product: product, style: 'card' %}
+{%- endcomment -%}
+
+{%- liquid
+  assign v = variant | default: product.selected_or_first_available_variant | default: product.variants.first
+  assign now = v.price
+  assign was = v.compare_at_price
+  assign style = style | default: 'card'
+  assign saving = saving | default: 'percent'
+
+  assign on_sale = false
+  if was > now
+    assign on_sale = true
+  endif
+-%}
+
+<div class="pl-price pl-price--{{ style }}">
+  {%- if product.price_varies and style != 'flag' -%}
+    <strong class="pl-price__now">
+      <span class="pl-visually-hidden">{{ 'products.product.from_lowest_price_html' | t: lowest_price: '' | strip_html | strip }}</span>
+      {{- 'products.product.from_price_html' | t: price: now | money -}}
+    </strong>
+  {%- else -%}
+    <strong class="pl-price__now">{{ now | money }}</strong>
+  {%- endif -%}
+
+  {%- if on_sale -%}
+    <s class="pl-price__was">
+      <span class="pl-visually-hidden">{{ 'products.product.regular_price' | t }} </span>
+      {{- was | money -}}
+    </s>
+
+    {%- unless saving == 'none' -%}
+      {%- if saving == 'amount' -%}
+        {%- assign diff = was | minus: now -%}
+        <em class="pl-price__save">Save {{ diff | money_without_trailing_zeros }}</em>
+      {%- else -%}
+        {%- assign pct = was | minus: now | times: 100.0 | divided_by: was | round -%}
+        <em class="pl-price__save">{{ pct }}% off</em>
+      {%- endif -%}
+    {%- endunless -%}
+  {%- endif -%}
+</div>
