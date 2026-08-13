@@ -1,0 +1,49 @@
+/* ==========================================================================
+   Purelane — shop grid
+   Ported from `.shelf`. The card itself lives in purelane-components.css,
+   because the bundle tiers and the hero stage share it.
+   ========================================================================== */
+
+.pl-shop__grid {
+  display: grid;
+  gap: 14px;
+  /* The prototype hardcoded 2 columns, then 4 above 860px. Both are settings
+     now, so a merchant can run a 3-up or 5-up shelf without a developer. */
+  grid-template-columns: repeat(var(--pl-shop-cols-mobile, 2), minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+}
+
+@media (min-width: 860px) {
+  .pl-shop__grid {
+    grid-template-columns: repeat(var(--pl-shop-cols, 4), minmax(0, 1fr));
+  }
+}
+
+/* `minmax(0, 1fr)` rather than `1fr`: a grid track's default minimum is
+   min-content, so one very long unbroken word in a product title would push
+   the track wider than its share and knock the whole row out of alignment.
+   This is the long-title edge case at the layout level; the clamp on the
+   title handles it at the text level. */
+
+.pl-shop__cell {
+  display: flex;
+}
+
+.pl-shop__cell > * {
+  width: 100%;
+}
+
+.pl-shop__more {
+  display: flex;
+  justify-content: center;
+  margin-top: 22px;
+}
+
+.pl-shop__empty {
+  text-align: center;
+  padding: 28px 18px;
+  border-radius: var(--pl-r-sm);
+  border: 1px dashed rgba(236, 230, 247, 0.24);
+  color: var(--pl-paper-3);
+}
