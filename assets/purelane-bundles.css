@@ -1,0 +1,158 @@
+/* ==========================================================================
+   Purelane — bundles
+   Ported from `.tiers`, `.tier` and `.tierpix`.
+   ========================================================================== */
+
+.pl-bundles__intro {
+  margin-bottom: 16px;
+}
+
+.pl-bundles__panel-head {
+  margin-bottom: 0;
+}
+
+.pl-bundles__panel-head .pl-lede {
+  margin: 0 auto;
+}
+
+.pl-tiers {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 760px) {
+  /* The prototype hardcoded three columns. Tiers are blocks here, so a
+     merchant adding a fourth or removing one should not produce a broken row
+     — the track count follows the block count. */
+  .pl-tiers {
+    grid-template-columns: repeat(var(--pl-tier-cols, 3), minmax(0, 1fr));
+  }
+}
+
+.pl-tier {
+  --pl-tier-pix-h: 62px;
+  padding: 24px 22px;
+  transition: transform 0.4s var(--pl-ease);
+  display: flex;
+  flex-direction: column;
+}
+
+.pl-tier:hover {
+  transform: translateY(-5px);
+}
+
+.pl-tier--best {
+  border-color: rgba(240, 160, 60, 0.44);
+  box-shadow: var(--pl-g-shadow), 0 0 0 1px rgba(240, 160, 60, 0.2), var(--pl-g-inset);
+}
+
+.pl-tier__tag {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 5px 11px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+  background: rgba(240, 160, 60, 0.18);
+  border: 1px solid rgba(240, 160, 60, 0.34);
+  color: var(--pl-accent);
+}
+
+.pl-tier__pix {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  height: 78px;
+  margin: -4px 0 16px;
+  padding: 8px 6px;
+  border-radius: 14px;
+  background: linear-gradient(162deg, rgba(236, 230, 247, 0.1), rgba(75, 58, 143, 0.12));
+  border: 1px solid rgba(236, 230, 247, 0.12);
+}
+
+.pl-tier__pix .pl-media {
+  width: auto;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.pl-tier__pix--many {
+  --pl-tier-pix-h: 54px;
+}
+
+.pl-tier__qty {
+  font-family: var(--pl-font-display, 'Outfit', sans-serif);
+  font-weight: 800;
+  font-size: 52px;
+  line-height: 0.9;
+  color: var(--pl-surface);
+  letter-spacing: -0.03em;
+}
+
+.pl-tier__qty small {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--pl-paper-3);
+  display: block;
+  margin-top: 6px;
+}
+
+.pl-tier__unit {
+  font-size: 12px;
+  color: var(--pl-paper-2);
+  line-height: 1.66;
+}
+
+.pl-tier__list {
+  margin: 16px 0 20px;
+  display: grid;
+  gap: 8px;
+  /* Pushes the CTA to the bottom so buttons line up across tiers of
+     different feature-list lengths. */
+  flex: 1;
+  align-content: start;
+}
+
+.pl-tier__list li {
+  display: flex;
+  gap: 9px;
+  font-size: 13px;
+  color: var(--pl-paper-2);
+}
+
+.pl-tier__list svg {
+  width: 14px;
+  height: 14px;
+  color: var(--pl-accent);
+  flex: 0 0 auto;
+  margin-top: 4px;
+}
+
+.pl-tier__form {
+  margin: 0;
+}
+
+@media (max-width: 760px) {
+  .pl-tier {
+    --pl-tier-pix-h: 54px;
+  }
+
+  .pl-tier__pix {
+    height: 70px;
+  }
+
+  .pl-tier__pix--many {
+    --pl-tier-pix-h: 46px;
+  }
+
+  .pl-tier__qty {
+    font-size: 44px;
+  }
+}

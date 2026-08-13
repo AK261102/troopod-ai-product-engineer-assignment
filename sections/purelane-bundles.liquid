@@ -1,0 +1,239 @@
+{%- comment -%}
+  Purelane — bundles.
+
+  Prototype reference: `<section class="sec" id="bundles">`.
+
+  Every figure in the original was typed into the markup: "₹349 / ₹598",
+  "Flat ₹174 per product", "2 Products". A merchant changing a bundle price in
+  Shopify would have had three places to also change by hand, and no warning
+  when they drifted.
+
+  Here a tier points at a real bundle product. Price and compare-at price come
+  off the variant, and the per-product figure is computed from that price
+  divided by the item count, so it cannot be stale or contradictory.
+
+  The tier artwork reuses the shared media snippet, which is why a bundle
+  containing a product with no image degrades the same way the shop grid does
+  rather than leaving a hole in the strip.
+{%- endcomment -%}
+
+{{ 'purelane-base.css' | asset_url | stylesheet_tag }}
+{{ 'purelane-components.css' | asset_url | stylesheet_tag }}
+{{ 'purelane-bundles.css' | asset_url | stylesheet_tag }}
+
+<div
+  class="purelane"
+  data-purelane-reveal
+  data-purelane-depth="{{ section.settings.depth }}"
+>
+  <section class="pl-sec pl-bundles" aria-labelledby="pl-bundles-heading-{{ section.id }}">
+    <div class="pl-wrap">
+      {%- if section.settings.heading != blank -%}
+        <div class="pl-glass pl-sec-pad pl-rv pl-bundles__intro">
+          <div class="pl-panel-head pl-bundles__panel-head">
+            {%- if section.settings.kicker != blank -%}
+              <span class="pl-kicker">{{ section.settings.kicker }}</span>
+            {%- endif -%}
+            <h2 class="pl-d2" id="pl-bundles-heading-{{ section.id }}">{{ section.settings.heading }}</h2>
+            {%- if section.settings.lede != blank -%}
+              <p class="pl-lede">{{ section.settings.lede }}</p>
+            {%- endif -%}
+          </div>
+        </div>
+      {%- endif -%}
+
+      <div class="pl-tiers" style="--pl-tier-cols: {{ section.blocks.size }};">
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign bundle = block.settings.bundle_product
+            assign variant = bundle.selected_or_first_available_variant
+
+            assign item_count = block.settings.item_count
+
+            comment
+              Per-product price is derived, never typed. If the merchant has
+              not set an item count yet, the line is simply omitted rather
+              than dividing by zero.
+            endcomment
+            assign per_item = 0
+            if item_count > 0 and variant.price > 0
+              assign per_item = variant.price | divided_by: item_count
+            endif
+
+            assign picks = block.settings.products.value | default: block.settings.products
+          -%}
+
+          <article
+            class="pl-glass pl-tier pl-rv {% if forloop.index > 1 %}pl-rv--d{{ forloop.index0 }}{% endif %} {% if block.settings.highlight %}pl-tier--best{% endif %}"
+            {{ block.shopify_attributes }}
+          >
+            {%- if block.settings.tag != blank -%}
+              <span class="pl-tier__tag">{{ block.settings.tag }}</span>
+            {%- endif -%}
+
+            {%- if picks != blank and picks.count > 0 -%}
+              <div class="pl-tier__pix {% if picks.count > 3 %}pl-tier__pix--many{% endif %}" aria-hidden="true">
+                {%- for p in picks limit: 5 -%}
+                  {% render 'purelane-product-media', product: p, height: 'var(--pl-tier-pix-h)' %}
+                {%- endfor -%}
+              </div>
+            {%- endif -%}
+
+            <div class="pl-tier__qty">
+              {{ item_count }}
+              <small>{{ block.settings.item_noun | default: 'Products' }}</small>
+            </div>
+
+            {%- if bundle != blank -%}
+              {% render 'purelane-price', product: bundle, style: 'tier' %}
+
+              {%- if per_item > 0 -%}
+                <p class="pl-tier__unit">Flat {{ per_item | money_without_trailing_zeros }} per product</p>
+              {%- endif -%}
+            {%- else -%}
+              <p class="pl-tier__unit">Choose a bundle product in the theme editor to show pricing.</p>
+            {%- endif -%}
+
+            {%- if block.settings.features != blank -%}
+              <ul class="pl-tier__list" role="list">
+                {%- assign features = block.settings.features | newline_to_br | split: '<br />' -%}
+                {%- for feature in features -%}
+                  {%- assign line = feature | strip -%}
+                  {%- if line != blank -%}
+                    <li>
+                      {% render 'purelane-icon', icon: 'check' %}
+                      <span>{{ line }}</span>
+                    </li>
+                  {%- endif -%}
+                {%- endfor -%}
+              </ul>
+            {%- endif -%}
+
+            {%- comment -%}
+              The prototype's CTA was an anchor to #shop that did nothing. If
+              the tier has a real bundle product, this adds it to the cart; if
+              it is sold out the control says so rather than failing silently.
+            {%- endcomment -%}
+            {%- if bundle != blank and bundle.available -%}
+              {%- form 'product', bundle, id: null, class: 'pl-tier__form', novalidate: 'novalidate' -%}
+                <input type="hidden" name="id" value="{{ variant.id }}">
+                <input type="hidden" name="quantity" value="1">
+                <button
+                  type="submit"
+                  name="add"
+                  class="pl-btn pl-btn--block {% if block.settings.highlight %}pl-btn--primary{% else %}pl-btn--ghost{% endif %}"
+                >
+                  {{ block.settings.cta_label | default: 'Build this box' }}
+                  {%- if block.settings.highlight %}{% render 'purelane-icon', icon: 'arrow' %}{% endif -%}
+                  <span class="pl-visually-hidden">— {{ bundle.title | escape }}</span>
+                </button>
+              {%- endform -%}
+            {%- elsif bundle != blank -%}
+              <button type="button" class="pl-btn pl-btn--ghost pl-btn--block" disabled aria-disabled="true">
+                {{ 'products.product.sold_out' | t }}
+                <span class="pl-visually-hidden">— {{ bundle.title | escape }}</span>
+              </button>
+            {%- endif -%}
+          </article>
+        {%- endfor -%}
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="{{ 'purelane.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Purelane bundles",
+  "tag": "section",
+  "class": "purelane-bundles-section",
+  "settings": [
+    { "type": "text", "id": "kicker", "label": "Kicker", "default": "Build your bundle" },
+    { "type": "text", "id": "heading", "label": "Heading", "default": "One box. Every room." },
+    {
+      "type": "textarea",
+      "id": "lede",
+      "label": "Intro text",
+      "default": "Mix and match across kitchen, laundry, home and skin. One flat price, no code needed, free shipping either way."
+    },
+    { "type": "header", "content": "Backdrop" },
+    { "type": "range", "id": "depth", "label": "Backdrop depth", "min": 1, "max": 8, "step": 1, "default": 3 }
+  ],
+  "blocks": [
+    {
+      "type": "tier",
+      "name": "Tier",
+      "settings": [
+        { "type": "text", "id": "tag", "label": "Tag", "default": "Starter" },
+        {
+          "type": "product",
+          "id": "bundle_product",
+          "label": "Bundle product",
+          "info": "Price, compare-at price, availability and the add-to-cart all come from this product."
+        },
+        {
+          "type": "range",
+          "id": "item_count",
+          "label": "Products in the box",
+          "min": 1,
+          "max": 12,
+          "step": 1,
+          "default": 2,
+          "info": "Used for the headline number and to derive the per-product price."
+        },
+        { "type": "text", "id": "item_noun", "label": "Word under the number", "default": "Products" },
+        {
+          "type": "product_list",
+          "id": "products",
+          "label": "Products shown in the strip",
+          "limit": 5,
+          "info": "Artwork only. Up to five; beyond three they scale down to fit."
+        },
+        {
+          "type": "textarea",
+          "id": "features",
+          "label": "Feature list",
+          "default": "Pick any two products\nFree shipping across India",
+          "info": "One per line."
+        },
+        { "type": "text", "id": "cta_label", "label": "Button label", "default": "Build this box" },
+        { "type": "checkbox", "id": "highlight", "label": "Highlight this tier", "default": false }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "presets": [
+    {
+      "name": "Purelane bundles",
+      "blocks": [
+        {
+          "type": "tier",
+          "settings": {
+            "tag": "Starter",
+            "item_count": 2,
+            "features": "Pick any two products\nFree shipping across India"
+          }
+        },
+        {
+          "type": "tier",
+          "settings": {
+            "tag": "Most popular",
+            "item_count": 3,
+            "highlight": true,
+            "features": "Pick any three products\nCovers kitchen and laundry\nFree shipping across India"
+          }
+        },
+        {
+          "type": "tier",
+          "settings": {
+            "tag": "Whole home",
+            "item_count": 5,
+            "features": "Pick any five products\nEvery room in one order\nFree shipping across India"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
