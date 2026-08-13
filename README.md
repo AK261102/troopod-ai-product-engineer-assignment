@@ -56,8 +56,11 @@ safe to re-run after editing `seed/catalog.json`.
 ## Live store
 
 - **Storefront:** https://purelanetroopodmyshop.myshopify.com
-- **Theme:** `Purelane (Dawn)`, published
+- **Theme:** `Purelane (Dawn)`, published — stock Dawn 16.0.0 plus the sections in this repo
 - Seeded with 12 products, 2 collections and 4 metafield definitions
+
+The storefront password is in the submission email rather than in this
+repository, since the repository is public.
 
 ## Verification status
 
