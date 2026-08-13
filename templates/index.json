@@ -69,7 +69,8 @@
       },
       "block_order": ["promise_1", "promise_2", "promise_3", "stage_1", "stage_2", "stage_3"],
       "settings": {
-        "heading": "Clean<br>That<br><span class=\"pl-accent\">Lasts</span>",
+        "heading": "Clean\nThat",
+        "heading_accent": "Lasts",
         "lede": "Homecare that works on the toughest grime, made from plants. Kind to your home, your family and the world outside it.",
         "show_rule": true,
         "cta_primary_label": "Shop now",

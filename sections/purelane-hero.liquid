@@ -51,8 +51,26 @@
       {%- endif -%}
 
       <div class="pl-hero__copy">
+        {%- comment -%}
+          The prototype's <h1> was `Clean<br>That<br><span class="lime">Lasts</span>`.
+          Shopify's inline_richtext type rejects both <br> and a class
+          attribute, and asking a marketing team to hand-write HTML in a
+          setting is a bad idea regardless. So the headline is plain text —
+          one line per line — plus a separate accent word. Same rendered
+          output, and nobody can break the markup by editing the copy.
+        {%- endcomment -%}
         <h1 class="pl-d1 pl-rv" id="pl-hero-heading-{{ section.id }}">
-          {{ section.settings.heading }}
+          {%- assign heading_lines = section.settings.heading | strip | newline_to_br | split: '<br />' -%}
+          {%- for line in heading_lines -%}
+            {%- assign clean = line | strip -%}
+            {%- if clean != blank -%}
+              {{ clean }}{% unless forloop.last %}<br>{% endunless %}
+            {%- endif -%}
+          {%- endfor -%}
+          {%- if section.settings.heading_accent != blank -%}
+            {%- if heading_lines.size > 0 %}<br>{% endif -%}
+            <span class="pl-accent">{{ section.settings.heading_accent }}</span>
+          {%- endif -%}
         </h1>
 
         {%- if section.settings.show_rule -%}
@@ -197,10 +215,17 @@
   "class": "purelane-hero-section",
   "settings": [
     {
-      "type": "inline_richtext",
+      "type": "textarea",
       "id": "heading",
       "label": "Heading",
-      "default": "Clean<br>That<br><span class=\"pl-accent\">Lasts</span>"
+      "default": "Clean\nThat",
+      "info": "One line per line."
+    },
+    {
+      "type": "text",
+      "id": "heading_accent",
+      "label": "Last line, in accent colour",
+      "default": "Lasts"
     },
     {
       "type": "textarea",
