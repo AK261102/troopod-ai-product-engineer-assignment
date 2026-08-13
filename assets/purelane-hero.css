@@ -1,0 +1,371 @@
+/* ==========================================================================
+   Purelane — hero
+   Ported from `.hero`, `.hstage`, `.hslide`, `.hp`, `.ptag`, `.hdots`,
+   `.badges` and `.badgestrip`.
+   ========================================================================== */
+
+.pl-hero {
+  position: relative;
+  z-index: 2;
+  min-height: 100svh;
+  display: flex;
+  align-items: flex-end;
+
+  /* The prototype hardcoded 150px, sized against its own fixed nav at
+     top:38px plus a ticker bar — neither of which ships here. Dawn's header
+     publishes its measured height, so the hero tracks it instead of assuming
+     a header it does not have. The fallback covers first paint, before
+     Dawn's header script has run. */
+  padding: calc(var(--header-height, 96px) + 54px) 0 var(--pl-sec-y);
+}
+
+.pl-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    102deg,
+    rgba(1, 45, 42, 0.68) 0%,
+    rgba(1, 45, 42, 0.4) 30%,
+    rgba(1, 45, 42, 0.1) 52%,
+    transparent 66%
+  );
+}
+
+.pl-hero__grid {
+  max-width: var(--pl-maxw);
+  margin: 0 auto;
+  padding: 0 18px;
+  width: 100%;
+  position: relative;
+  z-index: 2;
+}
+
+.pl-hero__copy {
+  max-width: 600px;
+  position: relative;
+  z-index: 3;
+}
+
+.pl-hero .pl-d1 {
+  margin-bottom: 20px;
+  text-shadow: 0 6px 40px rgba(2, 20, 19, 0.55);
+}
+
+.pl-hero__cta {
+  display: flex;
+  gap: 11px;
+  flex-wrap: wrap;
+  margin-top: 26px;
+}
+
+/* --------------------------------------------------------------------------
+   Promise rail (desktop) and strip (mobile)
+   -------------------------------------------------------------------------- */
+
+.pl-hero__badges {
+  position: absolute;
+  right: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 96px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 8px;
+  border-radius: 20px;
+}
+
+.pl-hero__badge {
+  text-align: center;
+  padding: 11px 4px;
+}
+
+.pl-hero__badge + .pl-hero__badge {
+  border-top: 1px solid rgba(236, 230, 247, 0.14);
+}
+
+.pl-hero__badge-icon {
+  width: 38px;
+  height: 38px;
+  margin: 0 auto 8px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(236, 230, 247, 0.1);
+  border: 1px solid rgba(236, 230, 247, 0.22);
+  color: var(--pl-accent);
+}
+
+.pl-hero__badge-icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+.pl-hero__badge > span:last-child {
+  display: block;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--pl-paper-2);
+  line-height: 1.34;
+}
+
+.pl-hero__strip {
+  display: flex;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.pl-hero__strip > div {
+  flex: 1;
+  text-align: center;
+  padding: 11px 6px;
+  border-radius: 14px;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--pl-paper-2);
+  line-height: 1.3;
+}
+
+.pl-hero__strip svg {
+  width: 18px;
+  height: 18px;
+  margin: 0 auto 6px;
+  color: var(--pl-accent);
+}
+
+@media (min-width: 901px) {
+  .pl-hero__strip { display: none; }
+}
+
+@media (max-width: 900px) {
+  .pl-hero__badges { display: none; }
+}
+
+@media (max-width: 420px) {
+  .pl-hero__strip > div { font-size: 8px; padding: 9px 4px; }
+  .pl-hero__strip svg { width: 16px; height: 16px; }
+}
+
+/* --------------------------------------------------------------------------
+   Product stage
+   Sizing is height-driven, exactly as in the prototype: each product gets a
+   percentage height of the stage and takes its width from the artwork.
+   -------------------------------------------------------------------------- */
+
+.pl-hero__prod {
+  position: absolute;
+  right: 2%;
+  bottom: 28px;
+  width: min(50vw, 560px);
+  z-index: 2;
+  filter: drop-shadow(0 34px 54px rgba(2, 20, 19, 0.6));
+}
+
+.pl-stage {
+  position: relative;
+  width: 100%;
+  height: clamp(380px, 74svh, 680px);
+}
+
+.pl-stage__slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding-right: 2%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.85s var(--pl-ease);
+}
+
+.pl-stage__slide--on {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.pl-stage__item {
+  position: relative;
+  width: auto;
+  flex: 0 0 auto;
+  opacity: 0;
+  transform: translateY(28px) scale(0.94);
+  transition: opacity 0.8s var(--pl-ease), transform 0.8s var(--pl-ease);
+}
+
+.pl-stage__item .pl-media__img {
+  filter: drop-shadow(0 26px 40px rgba(1, 22, 20, 0.66));
+}
+
+.pl-stage__slide--on .pl-stage__item {
+  opacity: 1;
+  transform: none;
+}
+
+.pl-stage__slide--on .pl-stage__item--d1 { transition-delay: 0.06s; }
+.pl-stage__slide--on .pl-stage__item--d2 { transition-delay: 0.3s; }
+.pl-stage__slide--on .pl-stage__item--d3 { transition-delay: 0.54s; }
+
+/* One product — fills the stage. */
+.pl-stage__slide--one .pl-stage__item--a { height: 100%; z-index: 3; }
+
+/* Two products. */
+.pl-stage__slide--two .pl-stage__item--a { height: 80%; margin-right: -8%; z-index: 1; }
+.pl-stage__slide--two .pl-stage__item--b { height: 97%; z-index: 3; }
+
+/* Three products, tight combo grouping. */
+.pl-stage__slide--three .pl-stage__item--a { height: 75%; margin-right: -8%; z-index: 1; order: 1; }
+.pl-stage__slide--three .pl-stage__item--c { height: 97%; z-index: 3; order: 2; }
+.pl-stage__slide--three .pl-stage__item--b { height: 79%; margin-left: -8%; z-index: 2; order: 3; }
+
+/* --------------------------------------------------------------------------
+   Price flag
+   -------------------------------------------------------------------------- */
+
+.pl-stage__flag {
+  position: absolute;
+  left: 0;
+  bottom: 2%;
+  z-index: 6;
+  padding: 11px 14px 12px;
+  border-radius: 16px;
+  max-width: 52%;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.8s var(--pl-ease) 0.62s, transform 0.8s var(--pl-ease) 0.62s;
+}
+
+.pl-stage__slide--on .pl-stage__flag {
+  opacity: 1;
+  transform: none;
+}
+
+.pl-stage__flag-label {
+  display: block;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  color: var(--pl-accent);
+}
+
+/* --------------------------------------------------------------------------
+   Stage controls
+   Real tablist buttons rather than the prototype's bare <button> dots.
+   -------------------------------------------------------------------------- */
+
+.pl-stage__dots {
+  display: flex;
+  gap: 7px;
+  justify-content: center;
+  align-items: center;
+  margin-top: 8px;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -16px;
+}
+
+.pl-stage__dot {
+  width: 6px;
+  height: 6px;
+  padding: 0;
+  border-radius: 50%;
+  background: rgba(236, 230, 247, 0.28);
+  transition: 0.4s var(--pl-ease);
+}
+
+.pl-stage__dot--on {
+  background: var(--pl-accent);
+  width: 20px;
+  border-radius: 999px;
+}
+
+.pl-stage__dot:hover {
+  background: rgba(236, 230, 247, 0.5);
+}
+
+/* Hit area brought up to the 24x24 minimum without changing the 6px visual. */
+.pl-stage__dot::before {
+  content: '';
+  position: absolute;
+  inset: -10px;
+}
+
+.pl-stage__dot {
+  position: relative;
+}
+
+/* --------------------------------------------------------------------------
+   Breakpoints
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 1200px) {
+  .pl-hero__copy { max-width: 470px; }
+  .pl-hero__prod { width: min(44vw, 440px); right: 3%; }
+}
+
+@media (max-width: 900px) {
+  .pl-hero {
+    align-items: flex-end;
+    padding-top: calc(var(--header-height, 84px) + 48px);
+  }
+
+  .pl-hero::before {
+    background: linear-gradient(
+      180deg,
+      rgba(1, 45, 42, 0.44) 0%,
+      rgba(1, 45, 42, 0.22) 34%,
+      rgba(1, 40, 38, 0.6) 100%
+    );
+  }
+
+  .pl-hero__copy { max-width: none; }
+
+  .pl-hero__prod {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    width: min(88vw, 420px);
+    margin: 20px auto 0;
+  }
+
+  .pl-stage { height: clamp(300px, 44svh, 430px); }
+
+  .pl-stage__flag {
+    padding: 9px 12px 10px;
+    border-radius: 14px;
+    max-width: 58%;
+  }
+}
+
+@media (max-width: 760px) {
+  .pl-hero { padding-bottom: var(--pl-sec-y); }
+}
+
+@media (max-width: 420px) {
+  .pl-hero__prod { width: min(92vw, 360px); }
+}
+
+/* The prototype animated the hero product's drop-shadow forever via the Web
+   Animations API. Kept, but as CSS so it costs no JS and stops for
+   reduced-motion without a media-query listener. */
+@media (prefers-reduced-motion: no-preference) {
+  .pl-hero__prod {
+    animation: pl-hero-breathe 7s ease-in-out infinite;
+  }
+}
+
+@keyframes pl-hero-breathe {
+  0%   { filter: drop-shadow(0 34px 54px rgba(2, 20, 19, 0.6)); }
+  50%  { filter: drop-shadow(0 42px 68px rgba(2, 20, 19, 0.68)); }
+  100% { filter: drop-shadow(0 34px 54px rgba(2, 20, 19, 0.6)); }
+}

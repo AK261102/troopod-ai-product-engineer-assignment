@@ -1,0 +1,306 @@
+{%- comment -%}
+  Purelane — hero.
+
+  Prototype reference: `<section class="hero" data-scene="1">`.
+
+  What changed from the original, and why:
+
+  - The three price flags (₹200 / ₹349 / ₹499) were typed into the markup.
+    They are bundle prices, so each stage now points at a real product and
+    reads price and compare-at price off its variant. A merchant reprices the
+    bundle once and the hero follows; the page can no longer disagree with
+    what checkout charges.
+
+  - The promise badges and the mobile badge strip were two hardcoded copies of
+    the same three items. They are one block list rendered twice.
+
+  - `padding-top: 150px` was calibrated to the prototype's own fixed nav, which
+    is out of scope here. It now derives from Dawn's `--header-height`, so the
+    hero sits correctly under whatever header the merchant configures.
+
+  - The `<h1>` used `<br>` to force three lines. Kept as an optional setting
+    rather than baked in, because a merchant changing the headline should not
+    inherit somebody else's line breaks.
+{%- endcomment -%}
+
+{{ 'purelane-base.css' | asset_url | stylesheet_tag }}
+{{ 'purelane-components.css' | asset_url | stylesheet_tag }}
+{{ 'purelane-hero.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign promises = section.blocks | where: 'type', 'promise'
+  assign slides = section.blocks | where: 'type', 'slide'
+-%}
+
+<div
+  class="purelane pl-hero-host"
+  data-purelane-reveal
+  data-purelane-depth="{{ section.settings.depth }}"
+>
+  <section class="pl-hero" aria-labelledby="pl-hero-heading-{{ section.id }}">
+    <div class="pl-hero__grid">
+      {%- if promises.size > 0 -%}
+        <div class="pl-hero__badges pl-glass-2" aria-label="{{ section.settings.promises_label | escape }}">
+          {%- for block in promises -%}
+            <div class="pl-hero__badge" {{ block.shopify_attributes }}>
+              <span class="pl-hero__badge-icon">{% render 'purelane-icon', icon: block.settings.icon %}</span>
+              <span>{{ block.settings.text }}</span>
+            </div>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+
+      <div class="pl-hero__copy">
+        <h1 class="pl-d1 pl-rv" id="pl-hero-heading-{{ section.id }}">
+          {{ section.settings.heading }}
+        </h1>
+
+        {%- if section.settings.show_rule -%}
+          <div class="pl-rule pl-rv pl-rv--d1" aria-hidden="true">
+            <i></i>
+            {% render 'purelane-icon', icon: 'leaf' %}
+            <i></i>
+          </div>
+        {%- endif -%}
+
+        {%- if section.settings.lede != blank -%}
+          <p class="pl-lede pl-rv pl-rv--d2">{{ section.settings.lede }}</p>
+        {%- endif -%}
+
+        {%- if section.settings.cta_primary_label != blank or section.settings.cta_secondary_label != blank -%}
+          <div class="pl-hero__cta pl-rv pl-rv--d3">
+            {%- if section.settings.cta_primary_label != blank -%}
+              <a class="pl-btn pl-btn--primary" href="{{ section.settings.cta_primary_url | default: '#' }}">
+                {{ section.settings.cta_primary_label }}
+                {% render 'purelane-icon', icon: 'arrow' %}
+              </a>
+            {%- endif -%}
+            {%- if section.settings.cta_secondary_label != blank -%}
+              <a class="pl-btn pl-btn--ghost" href="{{ section.settings.cta_secondary_url | default: '#' }}">
+                {{ section.settings.cta_secondary_label }}
+              </a>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+
+        {%- comment -%}
+          Mobile mirror of the promise rail. Same block data, different
+          layout — the prototype maintained two hardcoded copies.
+        {%- endcomment -%}
+        {%- if promises.size > 0 -%}
+          <div class="pl-hero__strip pl-rv pl-rv--d4" aria-hidden="true">
+            {%- for block in promises -%}
+              <div class="pl-glass-2">
+                {% render 'purelane-icon', icon: block.settings.icon %}
+                {{ block.settings.text | strip_newlines }}
+              </div>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      </div>
+
+      {%- if slides.size > 0 -%}
+        <div class="pl-hero__prod">
+          <div
+            class="pl-stage"
+            data-purelane-stage
+            data-interval="{{ section.settings.autoplay_interval | times: 1000 }}"
+          >
+            {%- for block in slides -%}
+              {%- assign bundle = block.settings.bundle_product -%}
+
+              <div
+                class="pl-stage__slide pl-stage__slide--{{ block.settings.layout }} {% if forloop.first %}pl-stage__slide--on{% endif %}"
+                data-stage-slide
+                id="pl-slide-{{ section.id }}-{{ forloop.index }}"
+                role="tabpanel"
+                aria-hidden="{% if forloop.first %}false{% else %}true{% endif %}"
+                aria-label="{{ block.settings.label | escape }}"
+                {{ block.shopify_attributes }}
+              >
+                {%- comment -%}
+                  Up to three products per stage. Rendered through the shared
+                  media snippet, so the no-image fallback is the same one the
+                  grid and the tiers use.
+                {%- endcomment -%}
+                {%- assign slots = 'a,b,c' | split: ',' -%}
+                {%- for slot in slots -%}
+                  {%- liquid
+                    assign key = 'product_' | append: forloop.index
+                    assign p = block.settings[key]
+                    assign item_class = 'pl-stage__item pl-stage__item--' | append: slot | append: ' pl-stage__item--d' | append: forloop.index
+                  -%}
+                  {%- if p != blank -%}
+                    {% render 'purelane-product-media',
+                      product: p,
+                      class: item_class,
+                      height: '100%',
+                      loading: 'eager',
+                      sizes: '(max-width: 900px) 88vw, 560px'
+                    %}
+                  {%- endif -%}
+                {%- endfor -%}
+
+                {%- if bundle != blank -%}
+                  <div class="pl-glass-2 pl-stage__flag">
+                    <span class="pl-stage__flag-label">{{ block.settings.label }}</span>
+                    {% render 'purelane-price', product: bundle, style: 'flag', saving: block.settings.saving_style %}
+                  </div>
+                {%- endif -%}
+              </div>
+            {%- endfor -%}
+
+            {%- if slides.size > 1 -%}
+              <div class="pl-stage__dots" role="tablist" aria-label="{{ section.settings.stage_label | escape }}">
+                {%- for block in slides -%}
+                  <button
+                    type="button"
+                    role="tab"
+                    data-stage-dot
+                    class="pl-stage__dot {% if forloop.first %}pl-stage__dot--on{% endif %}"
+                    aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+                    aria-controls="pl-slide-{{ section.id }}-{{ forloop.index }}"
+                    tabindex="{% if forloop.first %}0{% else %}-1{% endif %}"
+                  >
+                    <span class="pl-visually-hidden">{{ block.settings.label | escape }}</span>
+                  </button>
+                {%- endfor -%}
+              </div>
+            {%- endif -%}
+          </div>
+        </div>
+      {%- endif -%}
+    </div>
+  </section>
+</div>
+
+<script src="{{ 'purelane.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Purelane hero",
+  "tag": "section",
+  "class": "purelane-hero-section",
+  "settings": [
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Clean<br>That<br><span class=\"pl-accent\">Lasts</span>"
+    },
+    {
+      "type": "textarea",
+      "id": "lede",
+      "label": "Intro text",
+      "default": "Homecare that works on the toughest grime, made from plants. Kind to your home, your family and the world outside it."
+    },
+    { "type": "checkbox", "id": "show_rule", "label": "Show leaf divider", "default": true },
+    { "type": "header", "content": "Buttons" },
+    { "type": "text", "id": "cta_primary_label", "label": "Primary button", "default": "Shop now" },
+    { "type": "url", "id": "cta_primary_url", "label": "Primary button link" },
+    { "type": "text", "id": "cta_secondary_label", "label": "Secondary button", "default": "How it works" },
+    { "type": "url", "id": "cta_secondary_url", "label": "Secondary button link" },
+    { "type": "header", "content": "Product stage" },
+    {
+      "type": "range",
+      "id": "autoplay_interval",
+      "label": "Seconds per stage",
+      "min": 2,
+      "max": 9,
+      "step": 0.2,
+      "unit": "s",
+      "default": 3.8,
+      "info": "Autoplay pauses on hover, on keyboard focus, when the hero scrolls out of view, and for visitors who prefer reduced motion."
+    },
+    { "type": "text", "id": "stage_label", "label": "Stage control label", "default": "Choose a bundle size" },
+    { "type": "header", "content": "Accessibility" },
+    { "type": "text", "id": "promises_label", "label": "Promise rail label", "default": "Product promises" },
+    { "type": "header", "content": "Backdrop" },
+    {
+      "type": "range",
+      "id": "depth",
+      "label": "Backdrop depth",
+      "min": 1,
+      "max": 8,
+      "step": 1,
+      "default": 1,
+      "info": "Which depth of the Purelane backdrop this section fades to."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "promise",
+      "name": "Promise",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "leaf", "label": "Leaf" },
+            { "value": "shield", "label": "Shield" },
+            { "value": "no-chem", "label": "No chemicals" },
+            { "value": "truck", "label": "Delivery" },
+            { "value": "star", "label": "Star" }
+          ],
+          "default": "leaf"
+        },
+        { "type": "text", "id": "text", "label": "Text", "default": "Plant powered" }
+      ]
+    },
+    {
+      "type": "slide",
+      "name": "Product stage",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label", "default": "Single bottle" },
+        {
+          "type": "product",
+          "id": "bundle_product",
+          "label": "Price comes from",
+          "info": "The product actually sold at this stage. Price and compare-at price are read from it, so the hero always matches checkout."
+        },
+        {
+          "type": "select",
+          "id": "saving_style",
+          "label": "Show saving as",
+          "options": [
+            { "value": "percent", "label": "Percentage" },
+            { "value": "amount", "label": "Amount" },
+            { "value": "none", "label": "Hide" }
+          ],
+          "default": "percent"
+        },
+        {
+          "type": "select",
+          "id": "layout",
+          "label": "Arrangement",
+          "options": [
+            { "value": "one", "label": "One product" },
+            { "value": "two", "label": "Two products" },
+            { "value": "three", "label": "Three products" }
+          ],
+          "default": "one"
+        },
+        { "type": "header", "content": "Products shown" },
+        { "type": "product", "id": "product_1", "label": "Product 1" },
+        { "type": "product", "id": "product_2", "label": "Product 2" },
+        { "type": "product", "id": "product_3", "label": "Product 3" }
+      ]
+    }
+  ],
+  "max_blocks": 12,
+  "presets": [
+    {
+      "name": "Purelane hero",
+      "blocks": [
+        { "type": "promise", "settings": { "icon": "leaf", "text": "Plant powered" } },
+        { "type": "promise", "settings": { "icon": "shield", "text": "Safe for kids & pets" } },
+        { "type": "promise", "settings": { "icon": "no-chem", "text": "Zero harsh chemicals" } },
+        { "type": "slide", "settings": { "label": "Single bottle", "layout": "one" } },
+        { "type": "slide", "settings": { "label": "Any 2 products", "layout": "two", "saving_style": "amount" } },
+        { "type": "slide", "settings": { "label": "Any 3 products", "layout": "three", "saving_style": "amount" } }
+      ]
+    }
+  ]
+}
+{% endschema %}
