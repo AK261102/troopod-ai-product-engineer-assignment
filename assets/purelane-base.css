@@ -1,0 +1,429 @@
+/* ==========================================================================
+   Purelane — shared design tokens and primitives
+   --------------------------------------------------------------------------
+   Ported from the two global <style> blocks in purelane-homepage.html.
+
+   The prototype declared these at document level, including a `*` reset and
+   rules on `body`, `a` and `button`. Loading that globally in a theme would
+   restyle Dawn's cart, product, collection and search templates, so every
+   *rule* here is scoped to `.purelane`, the wrapper each section emits.
+
+   Custom properties are the exception: they inherit but paint nothing, so
+   they stay on :root where sections and snippets can all reach them.
+   ========================================================================== */
+
+:root {
+  --pl-ink: #17102b;
+  --pl-deep: #241a3d;
+  --pl-brand: #4b3a8f;
+  --pl-brand-lt: #6b55b8;
+  --pl-paper: #ece6f7;
+  --pl-paper-2: rgba(236, 230, 247, 0.74);
+  --pl-paper-3: rgba(236, 230, 247, 0.52);
+  --pl-accent: #f0a03c;
+  --pl-accent-2: #c9761d;
+  --pl-surface: #faf7fd;
+
+  --pl-g-bg: linear-gradient(158deg, rgba(236, 230, 247, 0.15), rgba(75, 58, 143, 0.2) 58%, rgba(23, 16, 43, 0.28));
+  --pl-g-line: rgba(236, 230, 247, 0.22);
+  --pl-g-shadow: 0 26px 74px rgba(18, 12, 34, 0.44);
+  --pl-g-inset: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+
+  --pl-r: 26px;
+  --pl-r-sm: 16px;
+  --pl-maxw: 1180px;
+  --pl-sec-y: 34px;
+  --pl-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (max-width: 760px) {
+  :root {
+    --pl-sec-y: 22px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Scoped reset
+   The prototype used `*{margin:0;padding:0}`. Confined to the wrapper it is
+   safe, and it keeps the ported markup free of per-element resets.
+   -------------------------------------------------------------------------- */
+
+.purelane,
+.purelane *,
+.purelane *::before,
+.purelane *::after {
+  box-sizing: border-box;
+}
+
+.purelane {
+  position: relative;
+  z-index: 2;
+  font-family: var(--pl-font-body, 'Inter', system-ui, -apple-system, sans-serif);
+  color: var(--pl-paper);
+  line-height: 1.62;
+  -webkit-font-smoothing: antialiased;
+}
+
+.purelane :where(h1, h2, h3, h4, h5, p, ul, ol, li, figure, blockquote) {
+  margin: 0;
+  padding: 0;
+}
+
+.purelane :where(ul, ol) {
+  list-style: none;
+}
+
+.purelane :where(img, svg) {
+  display: block;
+  max-width: 100%;
+}
+
+.purelane :where(a) {
+  color: inherit;
+  text-decoration: none;
+}
+
+.purelane :where(button) {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+.purelane :focus-visible {
+  outline: 2px solid var(--pl-accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* --------------------------------------------------------------------------
+   Type scale
+   -------------------------------------------------------------------------- */
+
+.pl-d1,
+.pl-d2,
+.pl-d3,
+.pl-d4 {
+  font-family: var(--pl-font-display, 'Outfit', system-ui, sans-serif);
+  text-transform: uppercase;
+  letter-spacing: -0.018em;
+  font-weight: 800;
+  line-height: 0.87;
+  color: var(--pl-surface);
+}
+
+.pl-d1 {
+  font-size: clamp(48px, 8.6vw, 112px);
+}
+
+.pl-d2 {
+  font-size: clamp(30px, 4.6vw, 54px);
+  line-height: 0.94;
+}
+
+.pl-d3 {
+  font-size: clamp(21px, 2.5vw, 30px);
+  line-height: 1.04;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.pl-d4 {
+  font-size: clamp(16px, 1.6vw, 19px);
+  line-height: 1.14;
+  font-weight: 700;
+  letter-spacing: 0.005em;
+}
+
+@media (max-width: 760px) {
+  .pl-d1 {
+    font-size: clamp(44px, 13.5vw, 64px);
+  }
+}
+
+.pl-accent {
+  color: var(--pl-accent);
+}
+
+.pl-lede {
+  font-size: clamp(15px, 1.35vw, 17.5px);
+  color: var(--pl-paper-2);
+  max-width: 44ch;
+}
+
+.pl-body-s {
+  font-size: 14.5px;
+  color: var(--pl-paper-2);
+  line-height: 1.66;
+}
+
+.pl-kicker {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--pl-paper-3);
+}
+
+/* --------------------------------------------------------------------------
+   Layout shells
+   -------------------------------------------------------------------------- */
+
+.pl-wrap {
+  max-width: var(--pl-maxw);
+  margin: 0 auto;
+  padding: 0 18px;
+}
+
+.pl-sec {
+  position: relative;
+  padding: var(--pl-sec-y) 0;
+}
+
+.pl-sec-pad {
+  padding: clamp(26px, 3.4vw, 40px);
+}
+
+@media (max-width: 760px) {
+  .pl-sec-pad {
+    padding: 22px 18px;
+  }
+}
+
+.pl-panel-head {
+  text-align: center;
+  margin-bottom: 26px;
+}
+
+.pl-panel-head .pl-d2 {
+  margin-bottom: 12px;
+  margin-top: 12px;
+}
+
+.pl-panel-head .pl-rule {
+  margin: 0 auto;
+  justify-content: center;
+  max-width: 240px;
+}
+
+.pl-panel-head .pl-rule i:first-child {
+  background: linear-gradient(90deg, transparent, rgba(236, 230, 247, 0.44));
+}
+
+.pl-panel-head .pl-lede {
+  margin: 14px auto 0;
+}
+
+.pl-rule {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin: 0 0 20px;
+  max-width: 270px;
+}
+
+.pl-rule i {
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, rgba(236, 230, 247, 0.44), transparent);
+}
+
+.pl-rule svg {
+  width: 16px;
+  height: 16px;
+  color: var(--pl-accent);
+  flex: 0 0 auto;
+}
+
+/* --------------------------------------------------------------------------
+   Glass surfaces
+   -------------------------------------------------------------------------- */
+
+.pl-glass {
+  background: var(--pl-g-bg);
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  border: 1px solid var(--pl-g-line);
+  border-radius: var(--pl-r);
+  box-shadow: var(--pl-g-shadow), var(--pl-g-inset);
+  position: relative;
+  overflow: hidden;
+}
+
+.pl-glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.16), transparent 30%, transparent 72%, rgba(240, 160, 60, 0.07));
+}
+
+.pl-glass-2 {
+  background: linear-gradient(158deg, rgba(236, 230, 247, 0.1), rgba(0, 48, 46, 0.22));
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  border: 1px solid rgba(236, 230, 247, 0.16);
+  border-radius: var(--pl-r);
+  box-shadow: 0 18px 48px rgba(18, 12, 34, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  position: relative;
+  overflow: hidden;
+}
+
+@media (max-width: 760px) {
+  .pl-glass {
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+  }
+
+  .pl-glass-2 {
+    backdrop-filter: blur(12px) saturate(130%);
+    -webkit-backdrop-filter: blur(12px) saturate(130%);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Buttons
+   The prototype styled `a.btn` and `button.btn` identically but gave the
+   disabled state no treatment at all, because nothing could ever sell out in
+   a static file. Sold-out is a required edge case here, so it is defined.
+   -------------------------------------------------------------------------- */
+
+.pl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  transition: 0.35s var(--pl-ease);
+  white-space: nowrap;
+}
+
+.pl-btn svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 auto;
+}
+
+.pl-btn--primary {
+  background: linear-gradient(135deg, var(--pl-accent-2), #5d8d1c);
+  color: #08211a;
+  box-shadow: 0 12px 30px rgba(201, 118, 29, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.34);
+}
+
+.pl-btn--primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 40px rgba(201, 118, 29, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.pl-btn--ghost {
+  background: rgba(236, 230, 247, 0.1);
+  border: 1px solid rgba(236, 230, 247, 0.3);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--pl-surface);
+}
+
+.pl-btn--ghost:hover {
+  background: rgba(236, 230, 247, 0.18);
+  transform: translateY(-2px);
+}
+
+.pl-btn--sm {
+  height: 38px;
+  padding: 0 18px;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+}
+
+.pl-btn--block {
+  width: 100%;
+}
+
+.pl-btn[disabled],
+.pl-btn[aria-disabled='true'] {
+  background: rgba(236, 230, 247, 0.06);
+  border: 1px solid rgba(236, 230, 247, 0.16);
+  color: var(--pl-paper-3);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.pl-btn[disabled]:hover,
+.pl-btn[aria-disabled='true']:hover {
+  transform: none;
+  background: rgba(236, 230, 247, 0.06);
+}
+
+/* --------------------------------------------------------------------------
+   Reveal-on-scroll primitive
+   Base state is *visible*. The prototype shipped `.rv{opacity:0}` in CSS, so
+   any failure of its script left the page permanently blank. Here the hidden
+   state is applied by JS (`.pl-rv--armed`), which means no-JS, pre-hydration
+   and script-error all degrade to fully readable content.
+   -------------------------------------------------------------------------- */
+
+.purelane .pl-rv--armed {
+  opacity: 0;
+  transform: translateY(30px);
+  filter: blur(7px);
+  transition: opacity 0.95s var(--pl-ease), transform 0.95s var(--pl-ease), filter 0.95s var(--pl-ease);
+}
+
+.purelane .pl-rv--armed.pl-rv--in {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+.purelane .pl-rv--d1 { transition-delay: 0.09s; }
+.purelane .pl-rv--d2 { transition-delay: 0.18s; }
+.purelane .pl-rv--d3 { transition-delay: 0.27s; }
+.purelane .pl-rv--d4 { transition-delay: 0.36s; }
+.purelane .pl-rv--d5 { transition-delay: 0.45s; }
+
+/* --------------------------------------------------------------------------
+   Visually hidden — used for the section landmarks and live regions the
+   prototype had no need for.
+   -------------------------------------------------------------------------- */
+
+.pl-visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Reduced motion
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .purelane *,
+  .purelane *::before,
+  .purelane *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .purelane .pl-rv--armed {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}

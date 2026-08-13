@@ -1,0 +1,58 @@
+{%- comment -%}
+  Purelane icon set — single source for every inline SVG in the build.
+
+  The prototype pasted the same leaf path 14 times and the same arrow 9 times,
+  which is ~4KB of duplicated markup per page and 14 places to edit if the
+  brand mark ever changes. One snippet, one definition.
+
+  Accepts:
+    icon   - {String} one of: leaf, shield, no-chem, arrow, check, star, truck
+    class  - {String} optional extra class
+
+  Usage:
+    {% render 'purelane-icon', icon: 'leaf' %}
+{%- endcomment -%}
+
+{%- liquid
+  assign stroke_w = 1.6
+  case icon
+    when 'arrow'
+      assign stroke_w = 2.2
+    when 'check'
+      assign stroke_w = 2.4
+  endcase
+-%}
+
+<svg
+  class="pl-icon {{ class }}"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="{{ stroke_w }}"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  focusable="false"
+>
+  {%- case icon -%}
+    {%- when 'leaf' -%}
+      <path d="M12 21c0-6.5 3.5-11 8-12.5C20 15 16.5 20 12 21Z" />
+      <path d="M12 21C12 14.5 8.5 10 4 8.5 4 15 7.5 20 12 21Z" />
+    {%- when 'shield' -%}
+      <path d="M12 3 4.5 6v6.2c0 4.3 3.1 7.6 7.5 8.8 4.4-1.2 7.5-4.5 7.5-8.8V6L12 3Z" />
+      <path d="m9 12 2.2 2.2L15.4 10" />
+    {%- when 'no-chem' -%}
+      <circle cx="12" cy="12" r="8.4" />
+      <path d="M6.4 17.6 17.6 6.4" />
+    {%- when 'arrow' -%}
+      <path d="M5 12h13m-5-6 6 6-6 6" />
+    {%- when 'check' -%}
+      <path d="m5 13 4 4L19 7" />
+    {%- when 'truck' -%}
+      <path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z" />
+      <circle cx="7" cy="18" r="1.8" />
+      <circle cx="17" cy="18" r="1.8" />
+    {%- when 'star' -%}
+      <path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9Z" />
+  {%- endcase -%}
+</svg>
